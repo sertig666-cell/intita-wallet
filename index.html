@@ -160,6 +160,17 @@
   #tour .btn.ghost{background:transparent;color:#fff;border-color:#3a4357}
   .muted{color:var(--muted)}
   .rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+  /* ===== сповіщення ===== */
+  .bell{position:relative}
+  .bell b{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;display:none;place-items:center;padding:0 5px}
+  .bell b.on{display:grid}
+  .nf{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .nf:last-child{border-bottom:0}
+  .nf .ic{font-size:20px;flex:none}
+  .nf .t{font-weight:700}
+  .nf .m{font-size:13px;color:var(--muted)}
+  .nf.new .t::after{content:" •";color:var(--accent)}
+  .nflist{max-height:46vh;overflow:auto;margin:10px 0 14px}
   /* ===== телефон ===== */
   #bnav{display:none}
   .lbl-short{display:none}
@@ -179,7 +190,7 @@
     #hdrAv{display:none}
     .userpick{order:5;flex:1 1 100%}
     .userpick select{max-width:none;width:100%;font-size:16px;padding:8px 10px}
-    #installBtn{padding:8px 10px;font-size:13px}
+    #installBtn,#bellBtn{padding:8px 10px;font-size:13px}
     .tx{flex-wrap:wrap;row-gap:2px}
     .tx .v{width:100%;text-align:left;padding-left:50px}
     #demoBtn{padding:8px 10px;font-size:13px;white-space:nowrap}
@@ -216,6 +227,7 @@
     <span class="badge-proto">прототип · тестові дані</span>
     <div class="spacer"></div>
     <div class="userpick"><span id="hdrAv"></span><select id="userSel" aria-label="Користувач"></select></div>
+    <button class="btn ghost sm bell" id="bellBtn" onclick="notifPanel()" aria-label="Сповіщення">🔔<b id="bellN"></b></button>
     <button class="btn ghost sm" id="installBtn" onclick="installApp()">📲 <span class="lbl-long">Встановити</span></button>
     <button class="btn" id="demoBtn">▶ <span class="lbl-long">Демо-сценарій</span><span class="lbl-short">Демо</span></button>
     <button class="btn ghost sm" id="resetBtn" title="Повернути тестові дані">↺ Скинути</button>
@@ -473,6 +485,7 @@ function render() {
   if (needFlash) { document.querySelectorAll('.hero').forEach(h => h.classList.add('flash')); needFlash = false; }
   if (highlight) { const h = document.getElementById(highlight); if (h) { h.classList.add('hl'); h.scrollIntoView({ block: 'center', behavior: 'smooth' }); } highlight = null; }
   renderTour();
+  scanNotifs();
 }
 
 function heroCard(id) {
@@ -754,10 +767,11 @@ function recalcHomework() {
 const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return window._tok || ''; } };
 const setToken = v => { try { localStorage.setItem(TOKEN_KEY, v); } catch (e) { window._tok = v; } };
 let syncMsg = '', syncBusy = false;
-async function refreshFromApi() {
+async function refreshFromApi(quiet = false) {
   const token = getToken().trim();
-  if (!token) { tokenDialog(); return; }
-  syncBusy = true; syncMsg = ''; render();
+  if (!token) { if (!quiet) tokenDialog(); return; }
+  if (syncBusy) return;
+  syncBusy = true; if (!quiet) { syncMsg = ''; render(); }
   try {
     const res = await fetch(API_URL, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
     if (res.status === 401 || res.status === 403) throw new Error(`Токен не підійшов (код ${res.status}). Перевір його через «⚙️ Токен».`);
@@ -766,9 +780,10 @@ async function refreshFromApi() {
     if (!data || !Array.isArray(data.records)) throw new Error('Сервер повернув дані в несподіваному форматі.');
     state.hw = { period: data.period, records: data.records, fetchedAt: new Date().toISOString(), live: true };
     for (const u of usersFrom(data.records)) if (!U(u.id)) state.users.push(u);
-    toastSync(syncHomework(), state.current, `Оновлено з INTITA, ${data.records.length} записів. Тобі нараховано`);
+    const got = syncHomework(); if (!quiet) toastSync(got, state.current, `Оновлено з INTITA, ${data.records.length} записів. Тобі нараховано`);
+    syncMsg = '';
   } catch (e) {
-    syncMsg = e instanceof TypeError ? 'Немає зв’язку з сервером INTITA. Перевір інтернет. Програма працює зі збереженою копією даних.' : e.message;
+    if (!quiet) syncMsg = e instanceof TypeError ? 'Немає зв’язку з сервером INTITA. Перевір інтернет. Програма працює зі збереженою копією даних.' : e.message;
   }
   syncBusy = false; save(); render();
 }
@@ -969,6 +984,116 @@ document.getElementById('demoBtn').onclick = () => ask('Почати демо-с
 document.getElementById('resetBtn').onclick = () => ask('Скинути всі дані до тестових?', '↺ Скинути', () => { state = seed(); syncHomework(); state.synced = true; save(); tourStep = -1; tab = 'overview'; render(); });
 if (!state.synced) { syncHomework(); state.synced = true; save(); } // перше відкриття: бали за домашки з INTITA
 render();
+
+/* ============ СПОВІЩЕННЯ ============ */
+// Програма порівнює нові дані з тим, що учень уже бачив, і показує сповіщення:
+// нова нагорода, переказ, нова домашка, зміна статусу, нагадування про дедлайн.
+const NOTIF_KEY = 'intita-notif-on';
+const notifOn = () => { try { return localStorage.getItem(NOTIF_KEY) === '1'; } catch (e) { return false; } };
+const canNotify = () => 'Notification' in window && Notification.permission === 'granted' && notifOn();
+function nstate() {
+  if (!state.notif) {
+    const hw = {}; for (const r of state.hw.records) if (r.student) hw[hwKey(r)] = r.status ?? 'none';
+    state.notif = { seenTx: state.tx.map(t => t.id), hw, remind: [], feed: [] };
+  }
+  return state.notif;
+}
+async function sysNotify(title, body, tag) {
+  if (!canNotify()) return;
+  const opt = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', lang: 'uk' };
+  let reg = null;
+  try { reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null; } catch (e) {}
+  try {
+    if (reg) await reg.showNotification(title, opt); // Android і iPhone показують сповіщення тільки так
+    else new Notification(title, opt);
+  } catch (e) { /* браузер не дозволив: лишається стрічка в програмі */ }
+}
+function pushNotif(user, icon, title, body, inAppToast) {
+  const N = nstate();
+  N.feed.unshift({ id: uid(), ts: Date.now(), user, icon, title, body, read: false });
+  N.feed = N.feed.slice(0, 40);
+  if (user === state.current) { sysNotify(`${icon} ${title}`, body, title); if (inAppToast) toast(`${icon} <b>${esc(title)}</b><br>${esc(body)}`); }
+}
+function scanNotifs() {
+  const N = nstate(), me = state.current, seen = new Set(N.seenTx);
+  // 1. Нові нарахування й перекази
+  const fresh = state.tx.filter(t => !seen.has(t.id));
+  const mine = fresh.filter(t => t.user === me && t.delta > 0);
+  const earns = mine.filter(t => t.kind === 'earn'), ins = mine.filter(t => t.kind === 'transfer_in');
+  if (earns.length === 1) pushNotif(me, '🎉', 'Нова нагорода', `+${fmtText(earns[0].delta)} · ${earns[0].title}`);
+  else if (earns.length > 1) pushNotif(me, '🎉', `Нові нагороди: ${earns.length}`, `Разом +${fmtText(earns.reduce((a, t) => a + t.delta, 0))} у гаманці`);
+  for (const t of ins) pushNotif(me, '💸', `Переказ від ${U(t.peer)?.name ?? 'однокласника'}`, `+${fmtText(t.delta)}${t.note ? ' · «' + t.note + '»' : ' · ' + (t.purpose || '')}`);
+  // Нарахування іншим учням чекають, поки ті відкриють свій гаманець
+  const others = fresh.filter(t => t.user !== me);
+  N.seenTx = state.tx.filter(t => !others.includes(t)).map(t => t.id);
+  // 2. Нові домашки та зміни статусу (з журналу INTITA)
+  const dl = r => new Date(r.deadline).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' });
+  for (const r of state.hw.records) {
+    if (!r.student) continue;
+    const k = hwKey(r), st = r.status ?? 'none', was = N.hw[k], mineHw = 's' + r.student.id === me;
+    if (!mineHw || was === st) continue; // чужі домашки чекають, поки їх власник відкриє гаманець
+    const subj = r.subject?.name ? `${r.subject.name}: ` : '';
+    if (was === undefined && st === 'none') pushNotif(me, '📚', 'Нова домашка', `${subj}${r.task_name} · здати до ${dl(r)}`, true);
+    else if (st === 'revision_requested') pushNotif(me, '✏️', 'Повернуто на доопрацювання', `${subj}${r.task_name} · ${r.teacher?.name ?? 'вчитель'}`, true);
+    else if (st === 'rejected') pushNotif(me, '❌', 'Роботу не зараховано', `${subj}${r.task_name}`, true);
+    else if (st === 'accepted' && was !== undefined) pushNotif(me, '✅', 'Домашку зараховано', `${subj}${r.task_name}${r.score != null ? ' · оцінка ' + r.score : ''}`);
+    N.hw[k] = st;
+  }
+  // 3. Нагадування: до дедлайну менше доби, а роботу ще не здано
+  const now = Date.now();
+  for (const r of state.hw.records) {
+    if (!r.student || 's' + r.student.id !== me || r.status || r.submission_id) continue;
+    const left = Date.parse(r.deadline) - now, k = hwKey(r);
+    if (left > 0 && left < 86400000 && !N.remind.includes(k)) {
+      N.remind.push(k);
+      pushNotif(me, '⏰', 'Скоро дедлайн', `${r.task_name} · залишилось ${Math.max(1, Math.round(left / 3600000))} год`, true);
+    }
+  }
+  updateBell(); save();
+}
+function updateBell() {
+  const n = nstate().feed.filter(f => f.user === state.current && !f.read).length, b = document.getElementById('bellN');
+  b.textContent = n > 9 ? '9+' : n; b.classList.toggle('on', n > 0);
+}
+function notifPanel() {
+  const N = nstate(), list = N.feed.filter(f => f.user === state.current);
+  const perm = !('Notification' in window) ? 'none' : Notification.permission;
+  let sw;
+  if (perm === 'none') sw = isIOS() && !isStandalone()
+    ? `<div class="note">На iPhone сповіщення працюють, коли програма встановлена на головний екран (кнопка 📲).</div>`
+    : `<div class="note">Цей браузер не підтримує сповіщення. Стрічка нижче працює і без них.</div>`;
+  else if (perm === 'denied') sw = `<div class="err">Сповіщення заборонені в налаштуваннях браузера. Дозволь їх для цього сайту й відкрий програму знову.</div>`;
+  else if (canNotify()) sw = `<div class="row"><div class="note" style="flex:2">✅ Сповіщення на телефон увімкнено</div><button class="btn ghost sm" style="flex:1" onclick="setNotif(false)">Вимкнути</button></div>`;
+  else sw = `<button class="btn" style="width:100%" onclick="enableNotif()">🔔 Увімкнути сповіщення на телефон</button>`;
+  modal(`<h3>🔔 Сповіщення</h3>${sw}
+    <div class="nflist">${list.length ? list.map(f => `<div class="nf ${f.read ? '' : 'new'}"><span class="ic">${f.icon}</span><div><div class="t">${esc(f.title)}</div><div>${esc(f.body)}</div><div class="m">${ago(f.ts)}</div></div></div>`).join('')
+      : '<p class="muted">Поки що сповіщень немає. Тут з’являться нові домашки, нагороди й перекази.</p>'}</div>
+    <div class="row"><button class="btn ghost" onclick="demoNotifs()">🧪 Приклад</button><button class="btn" onclick="closeModal()">Закрити</button></div>`);
+  list.forEach(f => f.read = true); updateBell(); save();
+}
+function setNotif(on) { try { localStorage.setItem(NOTIF_KEY, on ? '1' : '0'); } catch (e) {} notifPanel(); }
+async function enableNotif() {
+  try {
+    const p = await Notification.requestPermission();
+    if (p === 'granted') { try { localStorage.setItem(NOTIF_KEY, '1'); } catch (e) {} sysNotify('🔔 Сповіщення увімкнено', 'Тепер ти дізнаєшся про нові домашки й нагороди першим.', 'on'); }
+  } catch (e) {}
+  notifPanel();
+}
+function demoNotifs() { // показ на хакатоні: так виглядають сповіщення
+  closeModal();
+  const me = state.current;
+  const ex = [['📚', 'Нова домашка', 'Алгебра: Квадратні рівняння, №12–18 · здати до завтра'],
+              ['🎉', 'Нова нагорода', '+65 INTIT · ДЗ зараховано вчасно, оцінка 11'],
+              ['💸', `Переказ від ${U(state.users.find(u => u.id !== me)?.id)?.name ?? 'однокласника'}`, '+200 INTIT · «Дякую, що пояснив рівняння!»']];
+  ex.forEach(([i, t, b], k) => setTimeout(() => { pushNotif(me, i, t, b, true); updateBell(); save(); }, 600 + k * 1800));
+}
+// Перевірка журналу INTITA: при відкритті програми й кожні 10 хвилин, поки вона відкрита
+let lastPoll = 0;
+function poll() { if (getToken() && navigator.onLine !== false && Date.now() - lastPoll > 9 * 60000) { lastPoll = Date.now(); refreshFromApi(true); } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+setInterval(poll, 10 * 60000);
+setTimeout(poll, 1500);
+updateBell();
 
 /* ============ ВСТАНОВЛЕННЯ НА ТЕЛЕФОН (PWA) ============ */
 let installEvt = null;
