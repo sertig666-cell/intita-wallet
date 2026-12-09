@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b3fd1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Гаманець">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Гаманець INTITA — прототип</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --ink:#18202f; --muted:#6b7385; --line:#e3e7ef;
+    --intit:#15803d; --intit-bg:#e7f6ec;
+    --intiger:#1d4ed8; --intiger-bg:#e6edfd;
+    --intita:#b45309; --intita-bg:#fdf1de;
+    --accent:#5b3fd1; --accent-bg:#efeafd; --bad:#c2312f; --bad-bg:#fdeaea;
+    --r:14px; --sh:0 1px 2px rgba(20,30,60,.06),0 4px 16px rgba(20,30,60,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+  button,input,select{font:inherit}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .hwrap{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:19px;letter-spacing:-.3px}
+  .logo span{color:var(--accent)}
+  .badge-proto{font-size:11px;background:var(--accent-bg);color:var(--accent);padding:3px 8px;border-radius:99px;font-weight:600}
+  .spacer{flex:1}
+  .userpick{display:flex;align-items:center;gap:8px;min-width:0}
+  .userpick select{max-width:calc(100vw - 90px)}
+  .av{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:inline-grid;place-items:center;font-weight:700;font-size:13px;flex:none;position:relative;font-style:normal}
+  .av.big{width:52px;height:52px;font-size:18px}
+  .fr-gold{box-shadow:0 0 0 3px #f5c542}
+  .fr-legend{box-shadow:0 0 0 3px #f5c542,0 0 16px 4px rgba(245,197,66,.85);animation:glow 1.8s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 0 3px #ffe08a,0 0 24px 8px rgba(245,197,66,.55)}}
+  .crown{position:absolute;top:-15px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:15px;font-style:normal}
+  .av.big .crown{top:-20px;font-size:20px}
+  .ttl{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.18);padding:2px 9px;border-radius:99px}
+  .person{display:flex;align-items:center;gap:14px;cursor:pointer;transition:.15s;padding:16px 18px}
+  .person:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(20,30,60,.08),0 10px 26px rgba(20,30,60,.1)}
+  .person .place{font-weight:800;color:var(--muted);width:30px}
+  .av.huge{width:84px;height:84px;font-size:28px}
+  .av.huge .crown{top:-30px;font-size:30px}
+  .ttl.dark{background:var(--accent-bg);color:var(--accent)}
+  .badge{background:var(--bg);border-radius:12px;padding:12px;text-align:center;display:grid;gap:3px}
+  .coupon{display:flex;align-items:center;gap:12px;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  .coupon code{font-size:16px;font-weight:800;letter-spacing:2px;color:var(--accent)}
+  select,input[type=number],input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+  .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:.15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:disabled{background:#c9cdd8;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:6px 10px;font-size:13px}
+  nav{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+  nav button{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+  main{max-width:1180px;margin:0 auto;padding:22px 20px 120px}
+  h2{font-size:20px;margin:0 0 4px}
+  h3{font-size:16px;margin:0 0 10px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1.4fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g5{grid-template-columns:repeat(5,1fr)}
+  @media (max-width:900px){.g2,.g3{grid-template-columns:1fr}.g5{grid-template-columns:repeat(2,1fr)}}
+  /* balance */
+  .hero{background:linear-gradient(135deg,#2a1d6e,#5b3fd1 60%,#7c5cf0);color:#fff}
+  .hero .lbl{opacity:.8;font-size:13px}
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .tier{background:rgba(255,255,255,.12);border-radius:12px;padding:12px}
+  .tier b{display:block;font-size:30px;line-height:1.1}
+  .tier small{opacity:.85;font-weight:600;letter-spacing:.5px}
+  .bar{height:8px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#a7f3c4;border-radius:99px;transition:width .6s}
+  .flash{animation:flash .9s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(124,92,240,.8)}100%{box-shadow:0 0 0 18px rgba(124,92,240,0)}}
+  /* chips */
+  .chip{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .c-INTIT{background:var(--intit-bg);color:var(--intit)}
+  .c-INTIGER{background:var(--intiger-bg);color:var(--intiger)}
+  .c-INTITA{background:var(--intita-bg);color:var(--intita)}
+  .amt{display:inline-flex;gap:4px;flex-wrap:wrap}
+  /* chain */
+  .chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:8px}
+  .chain .step{background:var(--bg);border-radius:12px;padding:12px}
+  .chain .step .k{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .chain .arr{display:grid;place-items:center;font-size:22px;color:var(--accent)}
+  @media (max-width:700px){.chain{grid-template-columns:1fr}.chain .arr{transform:rotate(90deg)}}
+  /* contrib tiles */
+  .tile{background:#fff;border-radius:12px;padding:14px;box-shadow:var(--sh)}
+  .tile .ic{font-size:22px}
+  .tile b{font-size:22px;display:block}
+  .tile small{color:var(--muted)}
+  /* tx list */
+  .tx{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+  .tx:last-child{border-bottom:0}
+  .tx .ic{width:38px;height:38px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
+  .tx .main{flex:1;min-width:0}
+  .tx .t{font-weight:600}
+  .tx .m{font-size:13px;color:var(--muted)}
+  .tx .why{font-size:13px;color:#46506a;margin-top:2px}
+  .tx .v{text-align:right;font-weight:700;white-space:nowrap}
+  .plus{color:var(--intit)} .minus{color:var(--bad)} .zero{color:var(--muted)}
+  /* items */
+  .item{display:flex;flex-direction:column;gap:8px}
+  .item .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .item .d{color:var(--muted);font-size:13.5px;flex:1}
+  .item .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .req{font-size:13px;margin:0;padding:0;list-style:none}
+  .req li{padding:2px 0}
+  .ok{color:var(--intit)} .no{color:var(--bad)}
+  .status{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+  .st-open{background:var(--intit-bg);color:var(--intit)}
+  .st-lock{background:#eef0f5;color:var(--muted)}
+  .st-done{background:var(--intita-bg);color:var(--intita)}
+  .st-wait{background:#fef3c7;color:#92400e}
+  .st-bad{background:var(--bad-bg);color:var(--bad)}
+  code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:12.5px}
+  .sec-title{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+  .sec-title:first-child{margin-top:0}
+  .sec-title p{margin:0;color:var(--muted);font-size:13.5px}
+  .hl{outline:3px solid var(--intita);outline-offset:3px;animation:flash 1s 2}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--muted)}
+  .filters button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .form{display:grid;gap:12px;max-width:520px}
+  .form label{font-weight:600;font-size:13.5px;display:grid;gap:5px;min-width:0}
+  .form label input, .form label select{width:100%;min-width:0}
+  .row{display:flex;gap:8px}
+  .row > *{flex:1}
+  .note{background:var(--accent-bg);color:#3b2a8f;border-radius:10px;padding:10px 12px;font-size:13.5px}
+  .err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:13.5px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  td input[type=number]{width:110px}
+  /* toast */
+  #toasts{position:fixed;top:76px;right:18px;display:grid;gap:8px;z-index:60}
+  .toast{background:#18202f;color:#fff;padding:11px 14px;border-radius:12px;box-shadow:var(--sh);max-width:340px;animation:tin .3s}
+  .toast b{color:#a7f3c4}
+  @keyframes tin{from{transform:translateY(-10px);opacity:0}}
+  /* modal */
+  #modal{position:fixed;inset:0;background:rgba(15,20,35,.45);display:none;place-items:center;z-index:70;padding:16px}
+  #modal.on{display:grid}
+  #modal .card{width:100%;max-width:460px}
+  /* tour */
+  #tour{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(720px,calc(100% - 24px));background:#18202f;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);z-index:50;display:none}
+  #tour.on{display:block}
+  #tour .dots{display:flex;gap:5px;margin-bottom:8px}
+  #tour .dots i{height:5px;flex:1;border-radius:9px;background:#3a4357}
+  #tour .dots i.on{background:#a7f3c4}
+  #tour h4{margin:0 0 4px;font-size:16px}
+  #tour p{margin:0 0 10px;color:#c9d0de;font-size:14px}
+  #tour .act{display:flex;gap:8px;justify-content:flex-end}
+  #tour .btn.ghost{background:transparent;color:#fff;border-color:#3a4357}
+  .muted{color:var(--muted)}
+  .rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+  /* ===== телефон ===== */
+  #bnav{display:none}
+  .lbl-short{display:none}
+  #installBtn{display:none}
+  #installBtn.on{display:inline-block}
+  .more-list{display:grid;gap:8px}
+  .more-list button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;font-weight:600;font-size:16px;cursor:pointer;color:var(--ink)}
+  .more-list button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+  @media (max-width:700px){
+    body{font-size:15.5px;-webkit-tap-highlight-color:transparent}
+    header{padding-top:env(safe-area-inset-top)}
+    .hwrap{padding:10px 14px;gap:10px;flex-wrap:nowrap}
+    .logo{font-size:17px;white-space:nowrap}
+    .badge-proto,#resetBtn,header nav{display:none}
+    .hwrap{flex-wrap:wrap;row-gap:8px}
+    .logo{flex:1}
+    #hdrAv{display:none}
+    .userpick{order:5;flex:1 1 100%}
+    .userpick select{max-width:none;width:100%;font-size:16px;padding:8px 10px}
+    #installBtn{padding:8px 10px;font-size:13px}
+    .tx{flex-wrap:wrap;row-gap:2px}
+    .tx .v{width:100%;text-align:left;padding-left:50px}
+    #demoBtn{padding:8px 10px;font-size:13px;white-space:nowrap}
+    #demoBtn .lbl-long,#installBtn .lbl-long{display:none}
+    #demoBtn .lbl-short{display:inline}
+    main{padding:16px 12px calc(96px + env(safe-area-inset-bottom))}
+    #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    #bnav button{flex:1;background:none;border:0;display:grid;justify-items:center;gap:2px;padding:4px 0;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;min-width:0}
+    #bnav button i{font-style:normal;font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.7;transition:.15s}
+    #bnav button.on{color:var(--accent)}
+    #bnav button.on i{filter:none;opacity:1;transform:translateY(-2px)}
+    #tour{bottom:calc(76px + env(safe-area-inset-bottom))}
+    #toasts{top:calc(64px + env(safe-area-inset-top));left:12px;right:12px}
+    .toast{max-width:none}
+    #modal{align-items:end;padding:0}
+    #modal .card{max-width:none;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+    .tier b{font-size:22px}
+    .tier{padding:10px}
+    .tiers{gap:6px}
+    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    select,input[type=number],input[type=text]{font-size:16px}
+    .btn{padding:11px 14px}
+    .btn.sm{padding:8px 11px}
+    .g5{grid-template-columns:repeat(2,1fr)}
+    h2{font-size:19px}
+  }
+  @media (display-mode:standalone){.badge-proto{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="logo">Гаманець <span>INTITA</span></div>
+    <span class="badge-proto">прототип · тестові дані</span>
+    <div class="spacer"></div>
+    <div class="userpick"><span id="hdrAv"></span><select id="userSel" aria-label="Користувач"></select></div>
+    <button class="btn ghost sm" id="installBtn" onclick="installApp()">📲 <span class="lbl-long">Встановити</span></button>
+    <button class="btn" id="demoBtn">▶ <span class="lbl-long">Демо-сценарій</span><span class="lbl-short">Демо</span></button>
+    <button class="btn ghost sm" id="resetBtn" title="Повернути тестові дані">↺ Скинути</button>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<div id="toasts"></div>
+<div id="modal"><div class="card" id="modalBody"></div></div>
+<div id="tour"></div>
+<nav id="bnav"></nav>
+
+<script>
+/* ============ ЕКОНОМІКА ============ */
+const RATE = { INTIT: 1, INTIGER: 1597, INTITA: 1597 * 1597 }; // 1 INTITA = 2 550 409 INTIT
+const UNITS = ['INTIT', 'INTIGER', 'INTITA'];
+const toIntits = (v, u) => Math.round(Number(v) * RATE[u]);
+
+const CATS = {
+  learning:    { name: 'Навчання',       icon: '📘' },
+  challenge:   { name: 'Челенджі',       icon: '🏁' },
+  project:     { name: 'Проєкти',        icon: '🛠️' },
+  help:        { name: 'Допомога іншим', icon: '🤝' },
+  achievement: { name: 'Досягнення',     icon: '🏆' },
+};
+
+const DEFAULT_REWARDS = [
+  { id: 'hw',      cat: 'learning',  title: 'Домашнє завдання',            desc: 'Здане та перевірене ДЗ',                         value: 40,  unit: 'INTIT' },
+  { id: 'test',    cat: 'learning',  title: 'Тест пройдено',               desc: 'Тест модуля з результатом від 60%',               value: 80,  unit: 'INTIT' },
+  { id: 'module',  cat: 'learning',  title: 'Модуль курсу завершено',      desc: 'Усі заняття та завдання модуля',                  value: 250, unit: 'INTIT' },
+  { id: 'chal',    cat: 'challenge', title: 'Челендж: практичне завдання', desc: 'Участь у тижневому челенджі',                     value: 150, unit: 'INTIT' },
+  { id: 'review',  cat: 'help',      title: 'Допомога одногрупнику',       desc: 'Код-рев’ю, пояснення теми, відповідь на питання', value: 300, unit: 'INTIT', peer: true },
+  { id: 'social',  cat: 'project',   title: 'Соціальний проєкт',           desc: 'Проєкт для громади чи ГО',                        value: 2,   unit: 'INTIGER' },
+  { id: 'course',  cat: 'project',   title: 'Курсовий проєкт',             desc: 'Захищений курсовий проєкт',                       value: 3,   unit: 'INTIGER' },
+  { id: 'qual',    cat: 'project',   title: 'Кваліфікація робочої професії', desc: 'Підтверджена кваліфікація',                     value: 4,   unit: 'INTIGER' },
+  { id: 'diploma', cat: 'project',   title: 'Дипломний проєкт',            desc: 'Захищений дипломний проєкт',                      value: 5,   unit: 'INTIGER' },
+  { id: 'mentor',  cat: 'help',      title: 'Менторство в проєкті',        desc: 'Супровід команди протягом проєкту',               value: 1,   unit: 'INTIGER', peer: true },
+  { id: 'startup', cat: 'project',   title: 'Розробка стартапу',           desc: 'MVP стартапу пройшов експертизу',                 value: 6,   unit: 'INTIGER' },
+  { id: 'hack',    cat: 'challenge', title: 'Перемога в хакатоні',         desc: 'Призове місце в хакатоні',                        value: 8,   unit: 'INTIGER' },
+  { id: 'problem', cat: 'achievement', title: 'Розв’язання складної актуальної проблеми', desc: 'Рішення експертної комісії INTITA', value: 1, unit: 'INTITA' },
+];
+
+const OPPS_VER = 3; // збільш, щоб у всіх оновився каталог нагород
+const DEFAULT_OPPS = [
+  { id: 'hint',     group: 'teacher', tier: 'INTIT',   icon: '❓', title: 'Підказка від вчителя',   desc: 'Одне питання вчителю під час самостійної роботи', value: 200, unit: 'INTIT' },
+  { id: 'immunity', group: 'teacher', tier: 'INTIT',   icon: '🛡️', title: 'Імунітет від дошки',     desc: 'На одному уроці тебе не викликають до дошки',      value: 300, unit: 'INTIT' },
+  { id: 'plusone',  group: 'teacher', tier: 'INTIT',   icon: '➕', title: '+1 бал до оцінки',       desc: 'Додатковий бал до оцінки за одну домашку',         value: 500, unit: 'INTIT' },
+  { id: 'skiphw',   group: 'teacher', tier: 'INTIT',   icon: '🙅', title: 'Звільнення від домашки', desc: 'Пропускаєш одну домашку, і це не впливає на оцінку', value: 800, unit: 'INTIT' },
+  { id: 'retake',   group: 'teacher', tier: 'INTIGER', icon: '🔁', title: 'Перездача тесту',        desc: 'Ще одна спроба написати тест і покращити оцінку',  value: 1,   unit: 'INTIGER' },
+  { id: 'color',    group: 'profile', tier: 'INTIT',   icon: '🎨', title: 'Свій колір аватарки',    desc: 'Обираєш колір, який бачать усі однокласники',      value: 150, unit: 'INTIT', cosmetic: 'color' },
+  { id: 'title',    group: 'profile', tier: 'INTIT',   icon: '🏷️', title: 'Титул під іменем',       desc: 'Напр. «Знавець математики» чи «Нічний кодер»',    value: 400, unit: 'INTIT', cosmetic: 'title' },
+  { id: 'frame',    group: 'profile', tier: 'INTIGER', icon: '🖼️', title: 'Золота рамка профілю',   desc: 'Блискуча рамка навколо аватарки',                  value: 1,   unit: 'INTIGER', cosmetic: 'frame' },
+  { id: 'legend',   group: 'profile', tier: 'INTITA',  icon: '👑', title: 'Легендарний профіль',    desc: 'Сяюча рамка й корона. Не купується, а тільки заслуговується внеском: навчання, проєкт і допомога іншим.',
+    value: 0, unit: 'INTIT', access: true, cosmetic: 'legend', req: { learning: 1, project: 1, help: 1, hold: 1 } },
+];
+const PROFILE_COLORS = ['#5b3fd1', '#1d4ed8', '#0891b2', '#0f766e', '#16a34a', '#ca8a04', '#ea580c', '#dc2626', '#be185d', '#9333ea', '#111827'];
+const PROFILE_TITLES = ['Знавець математики', 'Майстер домашок', 'Нічний кодер', 'Друг, який допоможе', 'Відмінник тижня', 'Гуру фізики', 'Книгоман', 'Мовний ніндзя'];
+
+// Правила балів за домашки з INTITA
+const DEFAULT_HW = { base: 40, ontime: 10, highMin: 10, high: 30, midMin: 7, mid: 15, project: 1 };
+// Збережена копія відповіді INTITA API (тестові дані), щоб програма працювала без інтернету.
+// Свіжі дані — кнопка «🔄 Оновити з INTITA» у вкладці «Домашки INTITA».
+const INTITA_SNAPSHOT = {"period":{"from":"2026-09-09","to":"2026-12-09"},"records":[{"task_id":1002,"task_name":"Твір «Як я провів літо»","subject":{"id":2,"name":"Українська література"},"event_id":5002,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-09-12T23:59:00+03:00","submission_id":70007,"status":"accepted","score":8,"submitted_at":"2026-09-09T16:28:00+03:00","reviewed_at":"2026-09-11T14:55:00+03:00","is_on_time":true},{"task_id":1002,"task_name":"Твір «Як я провів літо»","subject":{"id":2,"name":"Українська література"},"event_id":5002,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-09-12T23:59:00+03:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1002,"task_name":"Твір «Як я провів літо»","subject":{"id":2,"name":"Українська література"},"event_id":5002,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-09-12T23:59:00+03:00","submission_id":70008,"status":"accepted","score":9,"submitted_at":"2026-09-14T12:08:00+03:00","reviewed_at":"2026-09-15T15:23:00+03:00","is_on_time":false},{"task_id":1002,"task_name":"Твір «Як я провів літо»","subject":{"id":2,"name":"Українська література"},"event_id":5002,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-09-12T23:59:00+03:00","submission_id":70009,"status":"accepted","score":10,"submitted_at":"2026-09-09T22:53:00+03:00","reviewed_at":"2026-09-10T10:36:00+03:00","is_on_time":true},{"task_id":1002,"task_name":"Твір «Як я провів літо»","subject":{"id":2,"name":"Українська література"},"event_id":5002,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-09-12T23:59:00+03:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1002,"task_name":"Твір «Як я провів літо»","subject":{"id":2,"name":"Українська література"},"event_id":5002,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-09-12T23:59:00+03:00","submission_id":70010,"status":"accepted","score":9,"submitted_at":"2026-09-07T17:11:00+03:00","reviewed_at":"2026-09-08T17:42:00+03:00","is_on_time":true},{"task_id":1003,"task_name":"Механічний рух: задачі 1–8","subject":{"id":3,"name":"Фізика"},"event_id":5003,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-09-17T23:59:00+03:00","submission_id":70011,"status":"accepted","score":8,"submitted_at":"2026-09-21T09:42:00+03:00","reviewed_at":"2026-09-24T10:34:00+03:00","is_on_time":false},{"task_id":1003,"task_name":"Механічний рух: задачі 1–8","subject":{"id":3,"name":"Фізика"},"event_id":5003,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-09-17T23:59:00+03:00","submission_id":70012,"status":"accepted","score":10,"submitted_at":"2026-09-19T17:34:00+03:00","reviewed_at":"2026-09-20T16:53:00+03:00","is_on_time":false},{"task_id":1003,"task_name":"Механічний рух: задачі 1–8","subject":{"id":3,"name":"Фізика"},"event_id":5003,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-09-17T23:59:00+03:00","submission_id":70013,"status":"rejected","score":4,"submitted_at":"2026-09-20T08:40:00+03:00","reviewed_at":"2026-09-22T13:50:00+03:00","is_on_time":false},{"task_id":1003,"task_name":"Механічний рух: задачі 1–8","subject":{"id":3,"name":"Фізика"},"event_id":5003,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-09-17T23:59:00+03:00","submission_id":70014,"status":"accepted","score":12,"submitted_at":"2026-09-12T11:59:00+03:00","reviewed_at":"2026-09-14T18:54:00+03:00","is_on_time":true},{"task_id":1003,"task_name":"Механічний рух: задачі 1–8","subject":{"id":3,"name":"Фізика"},"event_id":5003,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-09-17T23:59:00+03:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1003,"task_name":"Механічний рух: задачі 1–8","subject":{"id":3,"name":"Фізика"},"event_id":5003,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-09-17T23:59:00+03:00","submission_id":70015,"status":"accepted","score":11,"submitted_at":"2026-09-13T17:41:00+03:00","reviewed_at":"2026-09-15T15:06:00+03:00","is_on_time":true},{"task_id":1004,"task_name":"Алгоритми: блок-схеми","subject":{"id":4,"name":"Інформатика"},"event_id":5004,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-09-22T23:59:00+03:00","submission_id":70016,"status":"accepted","score":11,"submitted_at":"2026-09-19T18:13:00+03:00","reviewed_at":"2026-09-20T12:24:00+03:00","is_on_time":true},{"task_id":1004,"task_name":"Алгоритми: блок-схеми","subject":{"id":4,"name":"Інформатика"},"event_id":5004,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-09-22T23:59:00+03:00","submission_id":70017,"status":"accepted","score":6,"submitted_at":"2026-09-20T20:05:00+03:00","reviewed_at":"2026-09-22T11:57:00+03:00","is_on_time":true},{"task_id":1004,"task_name":"Алгоритми: блок-схеми","subject":{"id":4,"name":"Інформатика"},"event_id":5004,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-09-22T23:59:00+03:00","submission_id":70018,"status":"accepted","score":8,"submitted_at":"2026-09-21T18:20:00+03:00","reviewed_at":"2026-09-23T18:16:00+03:00","is_on_time":true},{"task_id":1004,"task_name":"Алгоритми: блок-схеми","subject":{"id":4,"name":"Інформатика"},"event_id":5004,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-09-22T23:59:00+03:00","submission_id":70019,"status":"accepted","score":11,"submitted_at":"2026-09-20T11:31:00+03:00","reviewed_at":"2026-09-22T12:51:00+03:00","is_on_time":true},{"task_id":1004,"task_name":"Алгоритми: блок-схеми","subject":{"id":4,"name":"Інформатика"},"event_id":5004,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-09-22T23:59:00+03:00","submission_id":70020,"status":"rejected","score":3,"submitted_at":"2026-09-24T19:27:00+03:00","reviewed_at":"2026-09-26T19:26:00+03:00","is_on_time":false},{"task_id":1004,"task_name":"Алгоритми: блок-схеми","subject":{"id":4,"name":"Інформатика"},"event_id":5004,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-09-22T23:59:00+03:00","submission_id":70021,"status":"rejected","score":2,"submitted_at":"2026-09-22T12:32:00+03:00","reviewed_at":"2026-09-23T10:16:00+03:00","is_on_time":true},{"task_id":1005,"task_name":"Past Simple: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5005,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-09-26T23:59:00+03:00","submission_id":70022,"status":"accepted","score":9,"submitted_at":"2026-09-24T22:58:00+03:00","reviewed_at":"2026-09-27T10:50:00+03:00","is_on_time":true},{"task_id":1005,"task_name":"Past Simple: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5005,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-09-26T23:59:00+03:00","submission_id":70023,"status":"accepted","score":8,"submitted_at":"2026-09-24T16:19:00+03:00","reviewed_at":"2026-09-27T09:16:00+03:00","is_on_time":true},{"task_id":1005,"task_name":"Past Simple: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5005,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-09-26T23:59:00+03:00","submission_id":70024,"status":"accepted","score":7,"submitted_at":"2026-09-21T19:23:00+03:00","reviewed_at":"2026-09-24T11:59:00+03:00","is_on_time":true},{"task_id":1005,"task_name":"Past Simple: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5005,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-09-26T23:59:00+03:00","submission_id":70025,"status":"accepted","score":11,"submitted_at":"2026-09-22T18:26:00+03:00","reviewed_at":"2026-09-24T17:02:00+03:00","is_on_time":true},{"task_id":1005,"task_name":"Past Simple: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5005,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-09-26T23:59:00+03:00","submission_id":70026,"status":"accepted","score":6,"submitted_at":"2026-09-28T11:23:00+03:00","reviewed_at":"2026-09-29T17:20:00+03:00","is_on_time":false},{"task_id":1005,"task_name":"Past Simple: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5005,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-09-26T23:59:00+03:00","submission_id":70027,"status":"rejected","score":2,"submitted_at":"2026-09-23T19:59:00+03:00","reviewed_at":"2026-09-25T19:56:00+03:00","is_on_time":true},{"task_id":1006,"task_name":"Лінійні рівняння: вправи 1–10","subject":{"id":1,"name":"Математика"},"event_id":5006,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-10-03T23:59:00+03:00","submission_id":70028,"status":"accepted","score":8,"submitted_at":"2026-10-06T16:58:00+03:00","reviewed_at":"2026-10-07T14:13:00+03:00","is_on_time":false},{"task_id":1006,"task_name":"Лінійні рівняння: вправи 1–10","subject":{"id":1,"name":"Математика"},"event_id":5006,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-10-03T23:59:00+03:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1006,"task_name":"Лінійні рівняння: вправи 1–10","subject":{"id":1,"name":"Математика"},"event_id":5006,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-10-03T23:59:00+03:00","submission_id":70029,"status":"rejected","score":3,"submitted_at":"2026-10-02T15:32:00+03:00","reviewed_at":"2026-10-03T19:15:00+03:00","is_on_time":true},{"task_id":1006,"task_name":"Лінійні рівняння: вправи 1–10","subject":{"id":1,"name":"Математика"},"event_id":5006,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-10-03T23:59:00+03:00","submission_id":70030,"status":"accepted","score":10,"submitted_at":"2026-09-29T20:49:00+03:00","reviewed_at":"2026-09-30T17:26:00+03:00","is_on_time":true},{"task_id":1006,"task_name":"Лінійні рівняння: вправи 1–10","subject":{"id":1,"name":"Математика"},"event_id":5006,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-10-03T23:59:00+03:00","submission_id":70031,"status":"accepted","score":5,"submitted_at":"2026-10-07T08:41:00+03:00","reviewed_at":"2026-10-09T11:54:00+03:00","is_on_time":false},{"task_id":1006,"task_name":"Лінійні рівняння: вправи 1–10","subject":{"id":1,"name":"Математика"},"event_id":5006,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-10-03T23:59:00+03:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1007,"task_name":"Аналіз вірша Шевченка","subject":{"id":2,"name":"Українська література"},"event_id":5007,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-10-08T23:59:00+03:00","submission_id":70032,"status":"revision_requested","score":3,"submitted_at":"2026-10-06T22:32:00+03:00","reviewed_at":"2026-10-07T13:09:00+03:00","is_on_time":true},{"task_id":1007,"task_name":"Аналіз вірша Шевченка","subject":{"id":2,"name":"Українська література"},"event_id":5007,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-10-08T23:59:00+03:00","submission_id":70033,"status":"accepted","score":7,"submitted_at":"2026-10-03T22:42:00+03:00","reviewed_at":"2026-10-04T19:52:00+03:00","is_on_time":true},{"task_id":1007,"task_name":"Аналіз вірша Шевченка","subject":{"id":2,"name":"Українська література"},"event_id":5007,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-10-08T23:59:00+03:00","submission_id":70034,"status":"accepted","score":8,"submitted_at":"2026-10-07T15:30:00+03:00","reviewed_at":"2026-10-09T11:25:00+03:00","is_on_time":true},{"task_id":1007,"task_name":"Аналіз вірша Шевченка","subject":{"id":2,"name":"Українська література"},"event_id":5007,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-10-08T23:59:00+03:00","submission_id":70035,"status":"accepted","score":11,"submitted_at":"2026-10-05T10:55:00+03:00","reviewed_at":"2026-10-07T18:48:00+03:00","is_on_time":true},{"task_id":1007,"task_name":"Аналіз вірша Шевченка","subject":{"id":2,"name":"Українська література"},"event_id":5007,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-10-08T23:59:00+03:00","submission_id":70036,"status":"accepted","score":5,"submitted_at":"2026-10-03T17:08:00+03:00","reviewed_at":"2026-10-05T12:59:00+03:00","is_on_time":true},{"task_id":1007,"task_name":"Аналіз вірша Шевченка","subject":{"id":2,"name":"Українська література"},"event_id":5007,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-10-08T23:59:00+03:00","submission_id":70037,"status":"accepted","score":9,"submitted_at":"2026-10-05T21:53:00+03:00","reviewed_at":"2026-10-07T12:38:00+03:00","is_on_time":true},{"task_id":1008,"task_name":"Сила тертя: лабораторна","subject":{"id":3,"name":"Фізика"},"event_id":5008,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-10-14T23:59:00+03:00","submission_id":70038,"status":"accepted","score":8,"submitted_at":"2026-10-12T11:14:00+03:00","reviewed_at":"2026-10-15T11:13:00+03:00","is_on_time":true},{"task_id":1008,"task_name":"Сила тертя: лабораторна","subject":{"id":3,"name":"Фізика"},"event_id":5008,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-10-14T23:59:00+03:00","submission_id":70039,"status":"accepted","score":9,"submitted_at":"2026-10-14T19:45:00+03:00","reviewed_at":"2026-10-17T19:57:00+03:00","is_on_time":true},{"task_id":1008,"task_name":"Сила тертя: лабораторна","subject":{"id":3,"name":"Фізика"},"event_id":5008,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-10-14T23:59:00+03:00","submission_id":70040,"status":"accepted","score":11,"submitted_at":"2026-10-09T20:12:00+03:00","reviewed_at":"2026-10-12T18:24:00+03:00","is_on_time":true},{"task_id":1008,"task_name":"Сила тертя: лабораторна","subject":{"id":3,"name":"Фізика"},"event_id":5008,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-10-14T23:59:00+03:00","submission_id":70041,"status":"accepted","score":10,"submitted_at":"2026-10-11T16:57:00+03:00","reviewed_at":"2026-10-14T09:00:00+03:00","is_on_time":true},{"task_id":1008,"task_name":"Сила тертя: лабораторна","subject":{"id":3,"name":"Фізика"},"event_id":5008,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-10-14T23:59:00+03:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1008,"task_name":"Сила тертя: лабораторна","subject":{"id":3,"name":"Фізика"},"event_id":5008,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-10-14T23:59:00+03:00","submission_id":70042,"status":"accepted","score":8,"submitted_at":"2026-10-10T16:06:00+03:00","reviewed_at":"2026-10-12T16:44:00+03:00","is_on_time":true},{"task_id":1009,"task_name":"Змінні й типи даних у Python","subject":{"id":4,"name":"Інформатика"},"event_id":5009,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-10-20T23:59:00+03:00","submission_id":70043,"status":"accepted","score":9,"submitted_at":"2026-10-17T08:37:00+03:00","reviewed_at":"2026-10-19T17:28:00+03:00","is_on_time":true},{"task_id":1009,"task_name":"Змінні й типи даних у Python","subject":{"id":4,"name":"Інформатика"},"event_id":5009,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-10-20T23:59:00+03:00","submission_id":70044,"status":"accepted","score":7,"submitted_at":"2026-10-18T11:52:00+03:00","reviewed_at":"2026-10-21T13:35:00+03:00","is_on_time":true},{"task_id":1009,"task_name":"Змінні й типи даних у Python","subject":{"id":4,"name":"Інформатика"},"event_id":5009,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-10-20T23:59:00+03:00","submission_id":70045,"status":"accepted","score":12,"submitted_at":"2026-10-16T09:33:00+03:00","reviewed_at":"2026-10-17T19:55:00+03:00","is_on_time":true},{"task_id":1009,"task_name":"Змінні й типи даних у Python","subject":{"id":4,"name":"Інформатика"},"event_id":5009,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-10-20T23:59:00+03:00","submission_id":70046,"status":"accepted","score":10,"submitted_at":"2026-10-20T20:13:00+03:00","reviewed_at":"2026-10-23T11:56:00+03:00","is_on_time":true},{"task_id":1009,"task_name":"Змінні й типи даних у Python","subject":{"id":4,"name":"Інформатика"},"event_id":5009,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-10-20T23:59:00+03:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1009,"task_name":"Змінні й типи даних у Python","subject":{"id":4,"name":"Інформатика"},"event_id":5009,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-10-20T23:59:00+03:00","submission_id":70047,"status":"accepted","score":7,"submitted_at":"2026-10-22T09:06:00+03:00","reviewed_at":"2026-10-23T09:53:00+03:00","is_on_time":false},{"task_id":1010,"task_name":"Лист другові англійською","subject":{"id":5,"name":"Англійська мова"},"event_id":5010,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-10-25T23:59:00+02:00","submission_id":70048,"status":"accepted","score":9,"submitted_at":"2026-10-22T11:11:00+03:00","reviewed_at":"2026-10-25T19:31:00+02:00","is_on_time":true},{"task_id":1010,"task_name":"Лист другові англійською","subject":{"id":5,"name":"Англійська мова"},"event_id":5010,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-10-25T23:59:00+02:00","submission_id":70049,"status":"rejected","score":2,"submitted_at":"2026-10-24T13:54:00+03:00","reviewed_at":"2026-10-25T11:48:00+02:00","is_on_time":true},{"task_id":1010,"task_name":"Лист другові англійською","subject":{"id":5,"name":"Англійська мова"},"event_id":5010,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-10-25T23:59:00+02:00","submission_id":70050,"status":"accepted","score":7,"submitted_at":"2026-10-25T18:40:00+02:00","reviewed_at":"2026-10-26T19:42:00+02:00","is_on_time":true},{"task_id":1010,"task_name":"Лист другові англійською","subject":{"id":5,"name":"Англійська мова"},"event_id":5010,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-10-25T23:59:00+02:00","submission_id":70051,"status":"accepted","score":10,"submitted_at":"2026-10-25T10:19:00+02:00","reviewed_at":"2026-10-26T12:59:00+02:00","is_on_time":true},{"task_id":1010,"task_name":"Лист другові англійською","subject":{"id":5,"name":"Англійська мова"},"event_id":5010,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-10-25T23:59:00+02:00","submission_id":70052,"status":"revision_requested","score":4,"submitted_at":"2026-10-21T14:46:00+03:00","reviewed_at":"2026-10-22T12:36:00+03:00","is_on_time":true},{"task_id":1010,"task_name":"Лист другові англійською","subject":{"id":5,"name":"Англійська мова"},"event_id":5010,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-10-25T23:59:00+02:00","submission_id":70053,"status":"rejected","score":2,"submitted_at":"2026-10-25T16:53:00+02:00","reviewed_at":"2026-10-27T16:29:00+02:00","is_on_time":true},{"task_id":1011,"task_name":"Системи рівнянь","subject":{"id":1,"name":"Математика"},"event_id":5011,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-11-04T23:59:00+02:00","submission_id":70054,"status":"accepted","score":8,"submitted_at":"2026-11-02T11:04:00+02:00","reviewed_at":"2026-11-05T10:50:00+02:00","is_on_time":true},{"task_id":1011,"task_name":"Системи рівнянь","subject":{"id":1,"name":"Математика"},"event_id":5011,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-11-04T23:59:00+02:00","submission_id":70055,"status":"revision_requested","score":3,"submitted_at":"2026-11-02T17:43:00+02:00","reviewed_at":"2026-11-05T16:02:00+02:00","is_on_time":true},{"task_id":1011,"task_name":"Системи рівнянь","subject":{"id":1,"name":"Математика"},"event_id":5011,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-11-04T23:59:00+02:00","submission_id":70056,"status":"accepted","score":7,"submitted_at":"2026-11-01T14:57:00+02:00","reviewed_at":"2026-11-02T12:00:00+02:00","is_on_time":true},{"task_id":1011,"task_name":"Системи рівнянь","subject":{"id":1,"name":"Математика"},"event_id":5011,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-11-04T23:59:00+02:00","submission_id":70057,"status":"accepted","score":11,"submitted_at":"2026-11-04T10:00:00+02:00","reviewed_at":"2026-11-05T11:47:00+02:00","is_on_time":true},{"task_id":1011,"task_name":"Системи рівнянь","subject":{"id":1,"name":"Математика"},"event_id":5011,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-11-04T23:59:00+02:00","submission_id":70058,"status":"accepted","score":8,"submitted_at":"2026-10-30T15:45:00+02:00","reviewed_at":"2026-11-01T15:57:00+02:00","is_on_time":true},{"task_id":1011,"task_name":"Системи рівнянь","subject":{"id":1,"name":"Математика"},"event_id":5011,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-11-04T23:59:00+02:00","submission_id":70059,"status":"revision_requested","score":null,"submitted_at":"2026-11-04T21:14:00+02:00","reviewed_at":"2026-11-05T09:36:00+02:00","is_on_time":true},{"task_id":1012,"task_name":"Есе «Мій улюблений твір»","subject":{"id":2,"name":"Українська література"},"event_id":5012,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-11-10T23:59:00+02:00","submission_id":70060,"status":"accepted","score":8,"submitted_at":"2026-11-09T14:37:00+02:00","reviewed_at":"2026-11-11T09:09:00+02:00","is_on_time":true},{"task_id":1012,"task_name":"Есе «Мій улюблений твір»","subject":{"id":2,"name":"Українська література"},"event_id":5012,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-11-10T23:59:00+02:00","submission_id":70061,"status":"accepted","score":8,"submitted_at":"2026-11-05T10:34:00+02:00","reviewed_at":"2026-11-08T18:31:00+02:00","is_on_time":true},{"task_id":1012,"task_name":"Есе «Мій улюблений твір»","subject":{"id":2,"name":"Українська література"},"event_id":5012,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-11-10T23:59:00+02:00","submission_id":70062,"status":"accepted","score":10,"submitted_at":"2026-11-05T18:59:00+02:00","reviewed_at":"2026-11-07T14:45:00+02:00","is_on_time":true},{"task_id":1012,"task_name":"Есе «Мій улюблений твір»","subject":{"id":2,"name":"Українська література"},"event_id":5012,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-11-10T23:59:00+02:00","submission_id":70063,"status":"accepted","score":12,"submitted_at":"2026-11-08T14:05:00+02:00","reviewed_at":"2026-11-11T09:37:00+02:00","is_on_time":true},{"task_id":1012,"task_name":"Есе «Мій улюблений твір»","subject":{"id":2,"name":"Українська література"},"event_id":5012,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-11-10T23:59:00+02:00","submission_id":70064,"status":"accepted","score":4,"submitted_at":"2026-11-07T15:26:00+02:00","reviewed_at":"2026-11-10T13:33:00+02:00","is_on_time":true},{"task_id":1012,"task_name":"Есе «Мій улюблений твір»","subject":{"id":2,"name":"Українська література"},"event_id":5012,"teacher":{"id":502,"name":"Ірина Бондар"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-11-10T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1013,"task_name":"Закони Ньютона: задачі","subject":{"id":3,"name":"Фізика"},"event_id":5013,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-11-16T23:59:00+02:00","submission_id":70065,"status":"accepted","score":8,"submitted_at":"2026-11-13T17:41:00+02:00","reviewed_at":"2026-11-14T09:28:00+02:00","is_on_time":true},{"task_id":1013,"task_name":"Закони Ньютона: задачі","subject":{"id":3,"name":"Фізика"},"event_id":5013,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-11-16T23:59:00+02:00","submission_id":70066,"status":"accepted","score":6,"submitted_at":"2026-11-17T09:33:00+02:00","reviewed_at":"2026-11-18T13:37:00+02:00","is_on_time":false},{"task_id":1013,"task_name":"Закони Ньютона: задачі","subject":{"id":3,"name":"Фізика"},"event_id":5013,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-11-16T23:59:00+02:00","submission_id":70067,"status":"accepted","score":10,"submitted_at":"2026-11-20T16:42:00+02:00","reviewed_at":"2026-11-23T12:19:00+02:00","is_on_time":false},{"task_id":1013,"task_name":"Закони Ньютона: задачі","subject":{"id":3,"name":"Фізика"},"event_id":5013,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-11-16T23:59:00+02:00","submission_id":70068,"status":"accepted","score":12,"submitted_at":"2026-11-16T08:50:00+02:00","reviewed_at":"2026-11-17T09:30:00+02:00","is_on_time":true},{"task_id":1013,"task_name":"Закони Ньютона: задачі","subject":{"id":3,"name":"Фізика"},"event_id":5013,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-11-16T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1013,"task_name":"Закони Ньютона: задачі","subject":{"id":3,"name":"Фізика"},"event_id":5013,"teacher":{"id":503,"name":"Андрій Мельник"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-11-16T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1014,"task_name":"Цикли в Python: 5 програм","subject":{"id":4,"name":"Інформатика"},"event_id":5014,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-11-21T23:59:00+02:00","submission_id":70069,"status":"accepted","score":12,"submitted_at":"2026-11-21T16:12:00+02:00","reviewed_at":"2026-11-22T10:02:00+02:00","is_on_time":true},{"task_id":1014,"task_name":"Цикли в Python: 5 програм","subject":{"id":4,"name":"Інформатика"},"event_id":5014,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-11-21T23:59:00+02:00","submission_id":70070,"status":"accepted","score":7,"submitted_at":"2026-11-17T17:29:00+02:00","reviewed_at":"2026-11-19T19:01:00+02:00","is_on_time":true},{"task_id":1014,"task_name":"Цикли в Python: 5 програм","subject":{"id":4,"name":"Інформатика"},"event_id":5014,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-11-21T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1014,"task_name":"Цикли в Python: 5 програм","subject":{"id":4,"name":"Інформатика"},"event_id":5014,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-11-21T23:59:00+02:00","submission_id":70071,"status":"accepted","score":11,"submitted_at":"2026-11-18T17:20:00+02:00","reviewed_at":"2026-11-20T19:28:00+02:00","is_on_time":true},{"task_id":1014,"task_name":"Цикли в Python: 5 програм","subject":{"id":4,"name":"Інформатика"},"event_id":5014,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-11-21T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1014,"task_name":"Цикли в Python: 5 програм","subject":{"id":4,"name":"Інформатика"},"event_id":5014,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-11-21T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1015,"task_name":"Present Perfect: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5015,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-11-26T23:59:00+02:00","submission_id":70072,"status":"accepted","score":12,"submitted_at":"2026-11-22T08:11:00+02:00","reviewed_at":"2026-11-23T19:20:00+02:00","is_on_time":true},{"task_id":1015,"task_name":"Present Perfect: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5015,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-11-26T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1015,"task_name":"Present Perfect: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5015,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-11-26T23:59:00+02:00","submission_id":70073,"status":"revision_requested","score":4,"submitted_at":"2026-11-25T12:18:00+02:00","reviewed_at":"2026-11-28T09:49:00+02:00","is_on_time":true},{"task_id":1015,"task_name":"Present Perfect: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5015,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-11-26T23:59:00+02:00","submission_id":70074,"status":"accepted","score":11,"submitted_at":"2026-11-24T18:11:00+02:00","reviewed_at":"2026-11-26T13:21:00+02:00","is_on_time":true},{"task_id":1015,"task_name":"Present Perfect: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5015,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-11-26T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1015,"task_name":"Present Perfect: вправи","subject":{"id":5,"name":"Англійська мова"},"event_id":5015,"teacher":{"id":505,"name":"Наталія Ткаченко"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-11-26T23:59:00+02:00","submission_id":70075,"status":"accepted","score":7,"submitted_at":"2026-11-25T21:45:00+02:00","reviewed_at":"2026-11-28T19:38:00+02:00","is_on_time":true},{"task_id":1016,"task_name":"Квадратні рівняння","subject":{"id":1,"name":"Математика"},"event_id":5016,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-12-02T23:59:00+02:00","submission_id":70076,"status":"accepted","score":9,"submitted_at":"2026-11-30T13:15:00+02:00","reviewed_at":"2026-12-01T11:38:00+02:00","is_on_time":true},{"task_id":1016,"task_name":"Квадратні рівняння","subject":{"id":1,"name":"Математика"},"event_id":5016,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-12-02T23:59:00+02:00","submission_id":70077,"status":"revision_requested","score":3,"submitted_at":"2026-12-05T10:01:00+02:00","reviewed_at":"2026-12-07T09:41:00+02:00","is_on_time":false},{"task_id":1016,"task_name":"Квадратні рівняння","subject":{"id":1,"name":"Математика"},"event_id":5016,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-12-02T23:59:00+02:00","submission_id":70078,"status":"accepted","score":9,"submitted_at":"2026-11-28T11:42:00+02:00","reviewed_at":"2026-11-30T10:57:00+02:00","is_on_time":true},{"task_id":1016,"task_name":"Квадратні рівняння","subject":{"id":1,"name":"Математика"},"event_id":5016,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-12-02T23:59:00+02:00","submission_id":70079,"status":"accepted","score":10,"submitted_at":"2026-12-02T12:03:00+02:00","reviewed_at":"2026-12-05T19:04:00+02:00","is_on_time":true},{"task_id":1016,"task_name":"Квадратні рівняння","subject":{"id":1,"name":"Математика"},"event_id":5016,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-12-02T23:59:00+02:00","submission_id":70080,"status":"accepted","score":3,"submitted_at":"2026-12-03T11:20:00+02:00","reviewed_at":"2026-12-05T16:48:00+02:00","is_on_time":false},{"task_id":1016,"task_name":"Квадратні рівняння","subject":{"id":1,"name":"Математика"},"event_id":5016,"teacher":{"id":501,"name":"Олена Коваль"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-12-02T23:59:00+02:00","submission_id":70081,"status":"accepted","score":10,"submitted_at":"2026-12-01T11:48:00+02:00","reviewed_at":"2026-12-04T19:57:00+02:00","is_on_time":true},{"task_id":1017,"task_name":"Міні-проєкт: калькулятор","subject":null,"event_id":null,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9001,"name":"Учень 1"},"deadline":"2026-12-07T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1017,"task_name":"Міні-проєкт: калькулятор","subject":null,"event_id":null,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9002,"name":"Учень 2"},"deadline":"2026-12-07T23:59:00+02:00","submission_id":70082,"status":"accepted","score":10,"submitted_at":"2026-12-04T18:15:00+02:00","reviewed_at":"2026-12-05T18:02:00+02:00","is_on_time":true},{"task_id":1017,"task_name":"Міні-проєкт: калькулятор","subject":null,"event_id":null,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9003,"name":"Учень 3"},"deadline":"2026-12-07T23:59:00+02:00","submission_id":70083,"status":"accepted","score":11,"submitted_at":"2026-12-06T18:49:00+02:00","reviewed_at":"2026-12-07T19:14:00+02:00","is_on_time":true},{"task_id":1017,"task_name":"Міні-проєкт: калькулятор","subject":null,"event_id":null,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9004,"name":"Учень 4"},"deadline":"2026-12-07T23:59:00+02:00","submission_id":70084,"status":"accepted","score":12,"submitted_at":"2026-12-06T21:15:00+02:00","reviewed_at":"2026-12-07T19:19:00+02:00","is_on_time":true},{"task_id":1017,"task_name":"Міні-проєкт: калькулятор","subject":null,"event_id":null,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9005,"name":"Учень 5"},"deadline":"2026-12-07T23:59:00+02:00","submission_id":null,"status":null,"score":null,"submitted_at":null,"reviewed_at":null,"is_on_time":null},{"task_id":1017,"task_name":"Міні-проєкт: калькулятор","subject":null,"event_id":null,"teacher":{"id":504,"name":"Тарас Шевчук"},"student":{"id":9006,"name":"Учень 6"},"deadline":"2026-12-07T23:59:00+02:00","submission_id":70085,"status":"accepted","score":4,"submitted_at":"2026-12-06T19:14:00+02:00","reviewed_at":"2026-12-07T14:06:00+02:00","is_on_time":true}],"fetchedAt":"2026-12-09T19:57:42+00:00","live":false};
+const DEFAULT_NICKS = { 9001: 'nightcoder', 9002: 'pixel_ninja', 9003: 'mathwizard', 9004: 'top.student', 9005: 'lazy_cat', 9006: 'rocket_man' };
+const AV_COLORS = ['#5b3fd1', '#0f766e', '#be185d', '#1d4ed8', '#b45309', '#0891b2', '#9333ea'];
+function usersFrom(records) {
+  const m = new Map(); records.forEach(r => r.student && !m.has(r.student.id) && m.set(r.student.id, r.student.name));
+  return [...m].sort((a, b) => a[0] - b[0]).map(([sid, name], i) => {
+    const d = String(name).match(/\d+/);
+    return { id: 's' + sid, apiId: sid, name, nick: DEFAULT_NICKS[sid] || 'uchen_' + sid, role: 'Учень · тестові дані INTITA', color: AV_COLORS[i % AV_COLORS.length],
+             av: d ? 'У' + d[0] : String(name).split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() };
+  });
+}
+
+/* ============ СТАН ============ */
+const LS_KEY = 'intita-wallet-v2';
+const uid = () => Math.random().toString(36).slice(2, 10);
+let state, tab = 'overview', txFilter = 'all', highlight = null;
+
+function seed() {
+  const hw = structuredClone(INTITA_SNAPSHOT), users = usersFrom(hw.records);
+  const s = { users, tx: [], unlocks: {}, current: (users.find(u => u.apiId === 9003) || users[0]).id, oppsVer: OPPS_VER, hw, synced: false,
+              config: { rewards: structuredClone(DEFAULT_REWARDS), opps: structuredClone(DEFAULT_OPPS), hw: structuredClone(DEFAULT_HW) } };
+  // Кілька подій поза шкільним журналом: челенджі та допомога одне одному
+  const D = 86400000, now = Date.now();
+  const e = (user, days, rid, peer) => {
+    if (!users.some(u => u.id === user) || (peer && !users.some(u => u.id === peer))) return;
+    const r = s.config.rewards.find(x => x.id === rid);
+    s.tx.push({ id: uid(), ts: now - days * D, user, kind: 'earn', cat: r.cat, rid, delta: toIntits(r.value, r.unit),
+                title: r.title, source: sourceOf(r), peer });
+  };
+  e('s9004', 20, 'review', 's9001'); e('s9004', 12, 'chal'); e('s9001', 9, 'chal'); e('s9002', 15, 'review', 's9006'); e('s9006', 6, 'chal');
+  return s;
+}
+function sourceOf(r) {
+  return { learning: 'Платформа INTITA · курс', challenge: 'Челенджі INTITA', project: 'Проєктна комісія',
+           help: 'Підтвердження від того, кому допомогли', achievement: 'Експертна комісія INTITA' }[r.cat];
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(LS_KEY)); if (s && s.users) return s; } catch (e) {}
+  return seed();
+}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* перегляд без сховища: дані живуть до перезавантаження */ } }
+state = load();
+state.users.forEach(u => { if (!u.nick) u.nick = DEFAULT_NICKS[u.apiId] || 'uchen_' + (u.apiId || u.id); });
+if (state.oppsVer !== OPPS_VER) { // оновлений каталог нагород
+  state.config.opps = structuredClone(DEFAULT_OPPS); state.oppsVer = OPPS_VER;
+  state.unlocks = {}; state.profile = {}; state.tx = state.tx.filter(t => t.cat !== 'opportunity');
+}
+
+/* ============ ЛОГІКА ============ */
+const U = id => state.users.find(u => u.id === id);
+const cur = () => U(state.current);
+const balance = id => state.tx.filter(t => t.user === id).reduce((a, t) => a + t.delta, 0);
+const split = t => {
+  const a = Math.floor(t / RATE.INTITA), r = t % RATE.INTITA;
+  return { INTITA: a, INTIGER: Math.floor(r / RATE.INTIGER), INTIT: r % RATE.INTIGER };
+};
+const n = x => x.toLocaleString('uk-UA');
+function fmt(t, opts = {}) { // HTML-чіпи, напр. «3 INTIGER 412 INTIT»
+  const s = split(Math.abs(t)), out = [];
+  for (const u of ['INTITA', 'INTIGER', 'INTIT']) if (s[u]) out.push(`<span class="chip c-${u}">${n(s[u])} ${u}</span>`);
+  if (!out.length) out.push(`<span class="chip c-INTIT">0 INTIT</span>`);
+  return `<span class="amt">${out.join('')}</span>`;
+}
+function fmtText(t) {
+  const s = split(Math.abs(t)), out = [];
+  for (const u of ['INTITA', 'INTIGER', 'INTIT']) if (s[u]) out.push(`${n(s[u])} ${u}`);
+  return out.join(' ') || '0 INTIT';
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function contrib(id) {
+  const res = {}; for (const c in CATS) res[c] = { count: 0, sum: 0 };
+  state.tx.filter(t => t.user === id && t.kind === 'earn').forEach(t => { res[t.cat].count++; res[t.cat].sum += t.delta; });
+  return res;
+}
+function earn(userId, rid, peer) {
+  const r = state.config.rewards.find(x => x.id === rid);
+  const delta = toIntits(r.value, r.unit);
+  state.tx.push({ id: uid(), ts: Date.now(), user: userId, kind: 'earn', cat: r.cat, rid, delta, title: r.title, source: sourceOf(r), peer });
+  save(); toast(`${CATS[r.cat].icon} ${esc(r.title)}: <b>+${fmtText(delta)}</b>`); flashBalance();
+}
+function transfer(from, to, amount, purpose, note) {
+  if (!(amount > 0)) return 'Вкажіть суму більше нуля.';
+  if (from === to) return 'Не можна переказати самому собі.';
+  if (amount > balance(from)) return `Недостатньо коштів. Доступно: ${fmtText(balance(from))}.`;
+  const tid = uid(), ts = Date.now();
+  state.tx.push({ id: uid(), ts, user: from, kind: 'transfer_out', cat: 'transfer', delta: -amount, peer: to, purpose, note, tid,
+                  title: `Переказ → ${U(to).name}`, source: purpose });
+  state.tx.push({ id: uid(), ts, user: to, kind: 'transfer_in', cat: 'transfer', delta: amount, peer: from, purpose, note, tid,
+                  title: `Переказ від ${U(from).name}`, source: purpose });
+  save(); toast(`💸 ${esc(U(from).name)} → ${esc(U(to).name)}: <b>${fmtText(amount)}</b>`); flashBalance();
+  return null;
+}
+function reqStatus(userId, o) {
+  const c = contrib(userId), list = [];
+  if (!o.req) return list;
+  for (const k of ['learning', 'project', 'help', 'achievement'])
+    if (o.req[k]) list.push({ ok: c[k].count >= o.req[k], label: `${CATS[k].icon} ${CATS[k].name}: ${Math.min(c[k].count, o.req[k])}/${o.req[k]}` });
+  if (o.req.hold) {
+    const have = Math.floor(balance(userId) / RATE.INTIGER);
+    list.push({ ok: have >= o.req.hold, label: `💼 На рахунку від ${o.req.hold} INTIGER (зараз ${n(have)})` });
+  }
+  return list;
+}
+function oppState(userId, o) {
+  const cost = toIntits(o.value, o.unit), req = reqStatus(userId, o);
+  const reqOk = req.every(r => r.ok), unlocked = (state.unlocks[userId] || []).includes(o.id);
+  const bought = state.tx.filter(t => t.user === userId && t.oppId === o.id && t.kind === 'spend').length;
+  const missing = Math.max(0, cost - balance(userId));
+  const owned = !!o.cosmetic && !o.access && bought > 0;
+  return { cost, req, reqOk, unlocked, bought, owned, missing, can: o.access ? (reqOk && !unlocked) : (reqOk && missing === 0 && !owned) };
+}
+function takeOpp(userId, oid) {
+  const o = state.config.opps.find(x => x.id === oid), st = oppState(userId, o);
+  if (!st.can) return;
+  if (o.access) {
+    (state.unlocks[userId] ||= []).push(o.id);
+    state.tx.push({ id: uid(), ts: Date.now(), user: userId, kind: 'unlock', cat: 'opportunity', oppId: o.id, delta: 0,
+                    title: `Доступ: ${o.title}`, source: 'Відкрито за внесок (без списання)' });
+    toast(`🔓 Відкрито доступ: <b>${esc(o.title)}</b>`);
+  } else {
+    const coupon = o.group === 'teacher';
+    state.tx.push({ id: uid(), ts: Date.now(), user: userId, kind: 'spend', cat: 'opportunity', oppId: o.id, delta: -st.cost,
+                    title: o.title, source: coupon ? 'Купон для вчителя' : 'Кастомізація профілю', code: coupon ? couponCode() : undefined });
+    toast(`${o.icon} ${coupon ? 'Купон' : 'Отримано'}: <b>${esc(o.title)}</b> (−${fmtText(st.cost)})`);
+    if (o.cosmetic === 'color') setTimeout(pickColor, 50);
+    if (o.cosmetic === 'title') setTimeout(pickTitle, 50);
+  }
+  save(); flashBalance();
+}
+
+/* ============ ПРОФІЛЬ І КУПОНИ ============ */
+const couponCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+const prof = id => ((state.profile ||= {})[id] ||= {});
+const owns = (id, oid) => state.tx.some(t => t.user === id && t.oppId === oid && t.kind === 'spend');
+function look(id) {
+  const u = U(id), p = prof(id);
+  const frame = (state.unlocks[id] || []).includes('legend') ? 'legend' : owns(id, 'frame') ? 'gold' : '';
+  return { color: (owns(id, 'color') && p.color) || u.color, title: owns(id, 'title') ? p.title : '', frame };
+}
+function avatar(id, cls = '') {
+  const l = look(id);
+  return `<span class="av ${cls} ${l.frame ? 'fr-' + l.frame : ''}" style="background:${l.color}">${esc(U(id).av)}${l.frame === 'legend' ? '<i class="crown">👑</i>' : ''}</span>`;
+}
+function setProf(k, v) { prof(state.current)[k] = v; save(); closeModal(); toast('🎨 Профіль оновлено'); render(); }
+function pickColor() {
+  modal(`<h3>🎨 Обери колір аватарки</h3><div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
+    ${PROFILE_COLORS.map(c => `<button onclick="setProf('color','${c}')" style="width:44px;height:44px;border-radius:50%;border:3px solid ${look(state.current).color === c ? '#18202f' : '#fff'};background:${c};cursor:pointer;box-shadow:var(--sh)" aria-label="${c}"></button>`).join('')}
+    </div><button class="btn ghost" onclick="closeModal()">Закрити</button>`);
+}
+function pickTitle() {
+  modal(`<h3>🏷️ Обери титул</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+    ${PROFILE_TITLES.map((t, i) => `<button class="btn ${look(state.current).title === t ? '' : 'ghost'} sm" onclick="setProf('title',PROFILE_TITLES[${i}])">${t}</button>`).join('')}
+    </div><button class="btn ghost" onclick="closeModal()">Закрити</button>`);
+}
+function useCoupon(txid) {
+  const t = state.tx.find(x => x.id === txid); if (!t) return;
+  t.used = Date.now(); save(); toast(`✅ Купон <b>${esc(t.title)}</b> використано`); render();
+}
+
+/* ============ UI-утиліти ============ */
+function toast(html) {
+  const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html;
+  const box = document.getElementById('toasts'); box.appendChild(el); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => el.remove(), 3800);
+}
+let needFlash = false; const flashBalance = () => { needFlash = true; };
+function modal(html) { document.getElementById('modalBody').innerHTML = html; document.getElementById('modal').classList.add('on'); }
+function closeModal() { document.getElementById('modal').classList.remove('on'); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+const ago = ts => new Date(ts).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+const TABS = [['overview', 'Огляд'], ['history', 'Історія'], ['earn', 'Внесок і винагороди'], ['school', 'Домашки INTITA'], ['opps', 'Можливості'], ['people', 'Учні'],
+              ['transfer', 'Переказ'], ['economy', 'Економіка'], ['about', 'Про прототип']];
+const BNAV = [['overview', '🏠', 'Огляд'], ['school', '📚', 'Домашки'], ['opps', '🎁', 'Бонуси'], ['people', '👥', 'Учні'], ['transfer', '💸', 'Переказ']];
+function moreMenu() {
+  const rest = [['history', '🧾'], ['earn', '⭐'], ['economy', '📊'], ['about', 'ℹ️']];
+  modal(`<h3>Ще</h3><div class="more-list">${rest.map(([k, ic]) => `<button class="${k === tab ? 'on' : ''}" onclick="closeModal();go('${k}')"><span style="font-size:22px">${ic}</span>${TABS.find(t => t[0] === k)[1]}</button>`).join('')}
+    <button onclick="closeModal();document.getElementById('resetBtn').click()"><span style="font-size:22px">↺</span>Скинути тестові дані</button></div>`);
+}
+function go(t) { if (t === 'people' && tab !== 'people') viewUser = null; tab = t; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+/* ============ РЕНДЕР ============ */
+function render() {
+  const sel = document.getElementById('userSel');
+  sel.innerHTML = state.users.map(u => `<option value="${u.id}" ${u.id === state.current ? 'selected' : ''}>${esc(u.name)} · @${esc(u.nick || '')}</option>`).join('');
+  document.getElementById('hdrAv').innerHTML = avatar(state.current);
+  const inB = BNAV.some(b => b[0] === tab);
+  document.getElementById('bnav').innerHTML = BNAV.map(([k, ic, l]) => `<button class="${k === tab ? 'on' : ''}" onclick="go('${k}')"><i>${ic}</i>${l}</button>`).join('') +
+    `<button class="${inB ? '' : 'on'}" onclick="moreMenu()"><i>☰</i>Ще</button>`;
+  document.getElementById('nav').innerHTML = TABS.map(([k, v]) => `<button class="${k === tab ? 'on' : ''}" onclick="go('${k}')">${v}</button>`).join('');
+  document.getElementById('main').innerHTML = ({ overview, history, earnView, schoolView, opps, peopleView, transferView, economy, about })[
+    { overview: 'overview', history: 'history', earn: 'earnView', school: 'schoolView', opps: 'opps', people: 'peopleView', transfer: 'transferView', economy: 'economy', about: 'about' }[tab]]();
+  if (needFlash) { document.querySelectorAll('.hero').forEach(h => h.classList.add('flash')); needFlash = false; }
+  if (highlight) { const h = document.getElementById(highlight); if (h) { h.classList.add('hl'); h.scrollIntoView({ block: 'center', behavior: 'smooth' }); } highlight = null; }
+  renderTour();
+}
+
+function heroCard(id) {
+  const b = balance(id), s = split(b), toNext = (b % RATE.INTIGER) / RATE.INTIGER;
+  return `<div class="card hero">
+    <div style="display:flex;align-items:center;gap:12px">${avatar(id, 'big')}<div><b style="font-size:17px">${esc(U(id).name)}</b> <span style="opacity:.8;font-size:13px">${esc(nickOf(id))}</span>${look(id).title ? `<div><span class="ttl">🏷️ ${esc(look(id).title)}</span></div>` : `<div class="lbl">Баланс</div>`}</div></div>
+    <div class="tiers">
+      <div class="tier"><small>INTITA</small><b>${n(s.INTITA)}</b><span class="lbl">досягнення</span></div>
+      <div class="tier"><small>INTIGER</small><b>${n(s.INTIGER)}</b><span class="lbl">складні завдання</span></div>
+      <div class="tier"><small>INTIT</small><b>${n(s.INTIT)}</b><span class="lbl">прості завдання</span></div>
+    </div>
+    <div class="lbl" style="display:flex;justify-content:space-between"><span>До наступного INTIGER: ${n(s.INTIT)} / 1 597 INTIT</span><span>${Math.round(toNext * 100)}%</span></div>
+    <div class="bar" style="margin:6px 0 10px"><i style="width:${toNext * 100}%"></i></div>
+    <div class="lbl">Загалом в еквіваленті: <b>${n(b)} INTIT</b></div>
+  </div>`;
+}
+
+function txRow(t) {
+  const ic = t.kind === 'earn' ? CATS[t.cat].icon : t.kind === 'spend' ? '🛒' : t.kind === 'unlock' ? '🔓' : t.kind === 'transfer_in' ? '📥' : '📤';
+  const cls = t.delta > 0 ? 'plus' : t.delta < 0 ? 'minus' : 'zero';
+  const sign = t.delta > 0 ? '+' : t.delta < 0 ? '−' : '';
+  let why = '';
+  if (t.kind === 'earn') why = `За що: ${esc(CATS[t.cat].name.toLowerCase())}${t.peer ? ` · допомога: ${esc(U(t.peer)?.name)}` : ''}${t.detail ? ` (${esc(t.detail)})` : ''}`;
+  if (t.kind === 'spend') why = t.code ? `Купон ${t.code}: покажи вчителю${t.used ? ' · використано ✓' : ''}` : 'На що: оформлення профілю';
+  if (t.kind === 'unlock') why = 'Доступ відкрито за накопичений внесок, нічого не списано';
+  if (t.kind.startsWith('transfer')) why = `Мета: ${esc(t.purpose)}${t.note ? ` · «${esc(t.note)}»` : ''}`;
+  return `<div class="tx"><div class="ic">${ic}</div><div class="main"><div class="t">${esc(t.title)}</div>
+    <div class="m">${ago(t.ts)} · ${esc(t.source)}</div><div class="why">${why}</div></div>
+    <div class="v ${cls}">${t.delta === 0 ? 'доступ' : sign + ' ' + fmtText(t.delta)}</div></div>`;
+}
+const userTx = id => state.tx.filter(t => t.user === id).sort((a, b) => b.ts - a.ts);
+
+function overview() {
+  const id = state.current, c = contrib(id), txs = userTx(id);
+  const lastEarn = txs.find(t => t.kind === 'earn');
+  const opps = state.config.opps.map(o => ({ o, st: oppState(id, o) }));
+  const lastOpp = txs.find(t => t.kind === 'spend' || t.kind === 'unlock');
+  const next = opps.find(x => x.st.can) || opps.filter(x => !x.st.unlocked).sort((a, b) => a.st.missing - b.st.missing)[0];
+  const nextHtml = lastOpp
+    ? `<b>${esc(lastOpp.title)}</b><div class="muted" style="font-size:13px">${ago(lastOpp.ts)}</div>`
+    : next ? `<b>${next.o.icon} ${esc(next.o.title)}</b><div class="muted" style="font-size:13px">${next.st.can ? 'Вже доступно — можна отримати' : next.st.missing ? 'Бракує ' + fmtText(next.st.missing) : 'Потрібен ще внесок'}</div>` : '—';
+  return `
+  <h2>Привіт, ${esc(cur().name)}!</h2><p class="sub">Твій внесок → винагорода → нові можливості.</p>
+  <div class="grid g2">
+    ${heroCard(id)}
+    <div class="card">
+      <h3>Ланцюжок цінності</h3>
+      <div class="chain">
+        <div class="step"><div class="k">Внесок</div>${lastEarn ? `<b>${CATS[lastEarn.cat].icon} ${esc(lastEarn.title)}</b><div class="muted" style="font-size:13px">${ago(lastEarn.ts)}</div>` : '—'}</div>
+        <div class="arr">→</div>
+        <div class="step"><div class="k">Винагорода</div>${lastEarn ? fmt(lastEarn.delta) : '—'}</div>
+        <div class="arr">→</div>
+        <div class="step"><div class="k">Можливість</div>${nextHtml}</div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" onclick="go('earn')">+ Зробити внесок</button>
+        <button class="btn sm ghost" onclick="go('opps')">Витратити</button>
+        <button class="btn sm ghost" onclick="go('transfer')">Переказати</button>
+      </div>
+    </div>
+  </div>
+  <div class="sec-title"><h3 style="margin:0">Мій внесок</h3></div>
+  <div class="grid g5">
+    ${Object.entries(CATS).map(([k, v]) => `<div class="tile"><div class="ic">${v.icon}</div><b>${c[k].count}</b><small>${v.name}</small><div style="margin-top:6px">${c[k].sum ? fmt(c[k].sum) : '<span class="muted" style="font-size:13px">ще немає</span>'}</div></div>`).join('')}
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Останні операції</h3>${txs.slice(0, 6).map(txRow).join('') || '<p class="muted">Операцій ще немає</p>'}
+      <button class="btn sm ghost" style="margin-top:8px" onclick="go('history')">Уся історія →</button></div>
+    <div class="card"><h3>Доступно зараз</h3>
+      ${opps.filter(x => x.st.can).slice(0, 4).map(x => `<div class="tx"><div class="ic">${x.o.icon}</div><div class="main"><div class="t">${esc(x.o.title)}</div><div class="m">${x.o.access ? 'Доступ за внесок' : fmtText(x.st.cost)}</div></div><button class="btn sm" onclick="takeOpp('${id}','${x.o.id}');render()">Отримати</button></div>`).join('') || '<p class="muted">Поки нічого — зроби внесок, щоб відкрити можливості.</p>'}
+      <button class="btn sm ghost" style="margin-top:8px" onclick="go('opps')">Усі можливості →</button>
+    </div>
+  </div>`;
+}
+
+function history() {
+  const id = state.current;
+  const F = { all: ['Усі', () => true], earn: ['Нараховано', t => t.kind === 'earn'], spend: ['Витрачено', t => t.kind === 'spend' || t.kind === 'unlock'],
+              transfer: ['Перекази', t => t.kind.startsWith('transfer')] };
+  const txs = userTx(id).filter(F[txFilter][1]);
+  const inc = userTx(id).filter(t => t.delta > 0).reduce((a, t) => a + t.delta, 0);
+  const out = userTx(id).filter(t => t.delta < 0).reduce((a, t) => a - t.delta, 0);
+  return `<h2>Історія операцій</h2><p class="sub">Кожна операція пояснює, за що нараховано або на що витрачено.</p>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card"><div class="muted">Отримано всього</div>${fmt(inc)}</div>
+    <div class="card"><div class="muted">Витрачено / передано</div>${fmt(out)}</div>
+    <div class="card"><div class="muted">Поточний баланс</div>${fmt(balance(id))}</div>
+  </div>
+  <div class="card">
+    <div class="filters">${Object.entries(F).map(([k, [l]]) => `<button class="${k === txFilter ? 'on' : ''}" onclick="txFilter='${k}';render()">${l}</button>`).join('')}</div>
+    ${txs.map(txRow).join('') || '<p class="muted">Нічого не знайдено</p>'}
+  </div>`;
+}
+
+function earnView() {
+  const groups = [['INTIT', 'Прості завдання', 'ДЗ, тести, модулі, челенджі, допомога'],
+                  ['INTIGER', 'Складніші завдання', 'Проєкти, кваліфікація, стартап, хакатон, менторство'],
+                  ['INTITA', 'Досягнення', 'Розв’язання складної актуальної проблеми']];
+  return `<h2>Внесок і винагороди</h2><p class="sub">За що нараховується кожна валюта. Натисни «Зарахувати», щоб змоделювати подію платформи.</p>
+  <div class="note" style="margin-bottom:16px">ℹ️ У робочій версії нарахування робить платформа автоматично (тест здано, проєкт захищено, допомогу підтверджено). Тут кнопка імітує цю подію.</div>
+  ${groups.map(([u, t, d]) => `
+    <div class="sec-title"><span class="chip c-${u}">${u}</span><h3 style="margin:0">${t}</h3><p>${d}</p></div>
+    <div class="grid g3">${state.config.rewards.filter(r => r.unit === u).map(r => `
+      <div class="card item"><div class="top"><b>${CATS[r.cat].icon} ${esc(r.title)}</b><span class="chip c-${r.unit}">+${n(r.value)} ${r.unit}</span></div>
+      <div class="d">${esc(r.desc)}</div>
+      <div class="foot"><span class="muted" style="font-size:12px">${CATS[r.cat].name} · ${sourceOf(r)}</span>
+      <button class="btn sm" onclick="doEarn('${r.id}')">Зарахувати</button></div></div>`).join('')}</div>`).join('')}`;
+}
+function doEarn(rid) {
+  const r = state.config.rewards.find(x => x.id === rid);
+  if (!r.peer) { earn(state.current, rid); render(); return; }
+  modal(`<h3>${CATS[r.cat].icon} ${esc(r.title)}</h3><p class="muted">Кому допомогли? Людина підтверджує допомогу — тоді нараховується винагорода.</p>
+    <div class="form"><label>Отримувач допомоги<select id="peerSel">${state.users.filter(u => u.id !== state.current).map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></label>
+    <div class="row"><button class="btn ghost" onclick="closeModal()">Скасувати</button><button class="btn" onclick="earn(state.current,'${rid}',document.getElementById('peerSel').value);closeModal();render()">Підтвердити</button></div></div>`);
+}
+
+function opps() {
+  const id = state.current;
+  const groups = [['teacher', '🧑‍🏫 Бонуси від вчителя', 'Купуєш купон і показуєш вчителю код'],
+                  ['profile', '🎨 Кастомізація профілю', 'Оформлення, яке бачать усі однокласники']];
+  const coupons = userTx(id).filter(t => t.code && !t.used);
+  const btn = (o, st) => {
+    if (o.access) return `<button class="btn sm" ${st.can ? '' : 'disabled'} onclick="takeOpp('${id}','${o.id}');render()">${st.unlocked ? 'Твій ✓' : 'Відкрити'}</button>`;
+    if (st.owned && o.cosmetic === 'color') return `<button class="btn sm ghost" onclick="pickColor()">Змінити колір</button>`;
+    if (st.owned && o.cosmetic === 'title') return `<button class="btn sm ghost" onclick="pickTitle()">Змінити титул</button>`;
+    if (st.owned) return `<button class="btn sm" disabled>Твоє ✓</button>`;
+    return `<button class="btn sm" ${st.can ? '' : 'disabled'} onclick="takeOpp('${id}','${o.id}');render()">${o.group === 'teacher' ? 'Купити купон' : 'Купити'}</button>`;
+  };
+  return `<h2>Можливості</h2><p class="sub">На що витратити бали. Баланс: ${fmt(balance(id))}</p>
+  ${coupons.length ? `<div class="card" style="margin-bottom:16px"><h3>🎟️ Мої купони</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px">
+    ${coupons.map(t => { const o = state.config.opps.find(x => x.id === t.oppId) || {}; return `<div class="coupon"><span style="font-size:24px">${o.icon || '🎟️'}</span>
+      <div style="flex:1"><b>${esc(t.title)}</b><div><code>${t.code}</code></div></div><button class="btn sm ghost" onclick="useCoupon('${t.id}')">Використано</button></div>`; }).join('')}
+  </div><p class="muted" style="font-size:13px;margin:10px 0 0">Покажи код вчителю. Коли він дав бонус, натисни «Використано».</p></div>` : ''}
+  ${groups.map(([g, t, d]) => `<div class="sec-title"><h3 style="margin:0">${t}</h3><p>${d}</p></div>
+  <div class="grid g3">${state.config.opps.filter(o => o.group === g).map(o => {
+    const st = oppState(id, o);
+    const status = (st.unlocked || st.owned) ? '<span class="status st-done">Твоє ✓</span>'
+                 : st.can ? '<span class="status st-open">Доступно</span>' : '<span class="status st-lock">🔒 Недоступно</span>';
+    return `<div class="card item" id="opp-${o.id}"><div class="top"><b>${o.icon} ${esc(o.title)}</b>${status}</div>
+      <div class="d">${esc(o.desc)}</div>
+      ${st.req.length && !st.unlocked ? `<ul class="req">${st.req.map(r => `<li class="${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'} ${r.label}</li>`).join('')}</ul>` : ''}
+      <div class="foot"><span>${o.access ? '<span class="chip c-INTITA">Тільки за внесок</span>' : `<span class="chip c-${o.unit}">${n(o.value)} ${o.unit}</span>`}
+      ${!o.access && !st.owned && st.missing ? `<div class="no" style="font-size:12px;margin-top:4px">Бракує ${fmtText(st.missing)}</div>` : ''}
+      ${st.bought && o.group === 'teacher' ? `<div class="muted" style="font-size:12px;margin-top:4px">Куплено: ${st.bought}×</div>` : ''}</span>
+      ${btn(o, st)}</div></div>`;
+  }).join('')}</div>`).join('')}`;
+}
+
+let transferErr = '';
+function transferView() {
+  const id = state.current;
+  const recent = userTx(id).filter(t => t.kind.startsWith('transfer'));
+  return `<h2>Переказ винагороди</h2><p class="sub">Подякуй тому, хто допоміг, або підтримай спільний проєкт.</p>
+  <div class="grid g2"><div class="card">
+    <div class="form">
+      <label>Кому<select id="tTo">${state.users.filter(u => u.id !== id).map(u => `<option value="${u.id}" ${u.id === transferTo ? 'selected' : ''}>${esc(u.name)} · @${esc(u.nick || '')}</option>`).join('')}</select></label>
+      <label>Сума<div class="row"><input type="number" id="tAmt" min="1" step="1" value="100" oninput="tPreview()"><select id="tUnit" onchange="tPreview()">${UNITS.map(u => `<option>${u}</option>`).join('')}</select></div></label>
+      <div id="tPrev" class="muted" style="font-size:13px"></div>
+      <label>Мета<select id="tPurpose"><option>Подяка за допомогу</option><option>Внесок у спільний проєкт</option><option>Підтримка участі в челенджі</option><option>Інше</option></select></label>
+      <label>Коментар<input type="text" id="tNote" maxlength="120" placeholder="Напр.: дякую за рев’ю!"></label>
+      ${transferErr ? `<div class="err">${transferErr}</div>` : ''}
+      <button class="btn" onclick="doTransfer()">Переказати</button>
+      <div class="muted" style="font-size:13px">Доступно: ${fmtText(balance(id))}</div>
+    </div></div>
+    <div class="card"><h3>Мої перекази</h3>${recent.map(txRow).join('') || '<p class="muted">Переказів ще не було</p>'}</div>
+  </div>`;
+}
+function tPreview() {
+  const v = Number(document.getElementById('tAmt').value), u = document.getElementById('tUnit').value, p = document.getElementById('tPrev');
+  if (p) p.innerHTML = v > 0 ? `= ${n(toIntits(v, u))} INTIT · після переказу залишиться ${fmtText(Math.max(0, balance(state.current) - toIntits(v, u)))}` : '';
+}
+function doTransfer() {
+  const v = Number(document.getElementById('tAmt').value), u = document.getElementById('tUnit').value;
+  if (!Number.isInteger(v)) { transferErr = 'Сума має бути цілим числом.'; render(); return; }
+  transferErr = transfer(state.current, document.getElementById('tTo').value, toIntits(v, u),
+                         document.getElementById('tPurpose').value, document.getElementById('tNote').value.trim()) || '';
+  render();
+}
+
+function economy() {
+  const cfg = state.config;
+  return `<h2>Модель економіки</h2><p class="sub">Курси валют, ставки винагород і ціни можливостей. Їх можна змінити просто тут, щоб швидко врахувати відгук експерта.</p>
+  <div class="card" style="margin-bottom:16px"><h3>Три рівні валюти</h3>
+    <div class="rate"><span class="chip c-INTITA">1 INTITA</span> = <span class="chip c-INTIGER">1 597 INTIGER</span> = <span class="chip c-INTIT">2 550 409 INTIT</span></div>
+    <div class="rate" style="margin-top:8px"><span class="chip c-INTIGER">1 INTIGER</span> = <span class="chip c-INTIT">1 597 INTIT</span></div>
+    <p class="muted" style="margin:10px 0 0;font-size:13.5px">Облік ведеться в найменшій одиниці (INTIT) цілими числами, тому округлень і втрат при розміні немає. INTIT — прості завдання, INTIGER — складніші, INTITA — оцінка досягнення.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Ставки винагород</h3><table><tr><th>Подія</th><th>Категорія</th><th>Винагорода</th></tr>
+      ${cfg.rewards.map((r, i) => `<tr><td>${esc(r.title)}</td><td>${CATS[r.cat].icon} ${CATS[r.cat].name}</td>
+      <td><input type="number" min="1" step="1" value="${r.value}" onchange="setCfg('rewards',${i},'value',this.value)">
+      <select onchange="setCfg('rewards',${i},'unit',this.value)">${UNITS.map(u => `<option ${u === r.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></td></tr>`).join('')}</table></div>
+    <div class="card"><h3>Ціни можливостей</h3><table><tr><th>Можливість</th><th>Ціна</th></tr>
+      ${cfg.opps.map((o, i) => `<tr><td>${o.icon} ${esc(o.title)}</td><td>${o.access ? '<span class="muted">доступ за внесок</span>' : `
+      <input type="number" min="1" step="1" value="${o.value}" onchange="setCfg('opps',${i},'value',this.value)">
+      <select onchange="setCfg('opps',${i},'unit',this.value)">${UNITS.map(u => `<option ${u === o.unit ? 'selected' : ''}>${u}</option>`).join('')}</select>`}</td></tr>`).join('')}</table>
+      <button class="btn ghost sm" style="margin-top:12px" onclick="resetCfg()">↺ Стандартні значення</button></div>
+  </div>`;
+}
+function setCfg(list, i, key, val) {
+  const item = state.config[list][i];
+  if (key === 'value') { const v = Math.max(1, Math.round(Number(val) || 1)); item.value = v; } else item[key] = val;
+  if (list === 'opps' && key === 'unit') item.tier = val;
+  save(); toast('Модель економіки оновлено'); render();
+}
+function resetCfg() { state.config = { rewards: structuredClone(DEFAULT_REWARDS), opps: structuredClone(DEFAULT_OPPS), hw: structuredClone(DEFAULT_HW) }; save(); render(); }
+
+function about() {
+  return `<h2>Про прототип</h2><p class="sub">Хакатон · кейс «Гаманець INTITA — побач свій внесок і винагороди» · рівень B</p>
+  <div class="grid g2">
+    <div class="card"><h3>Архітектура прототипу</h3>
+      <ul>
+        <li><b>Клієнт:</b> один HTML-файл (HTML + CSS + JavaScript), без залежностей, працює офлайн.</li>
+        <li><b>Дані:</b> INTITA API <code>/api/v1/hackathon/test-homework</code>. Копія відповіді вбудована, тож програма працює офлайн. Кнопка «Оновити з INTITA» бере свіжі дані наживо з токеном, який зберігається лише в браузері.</li>
+        <li><b>Нарахування:</b> лише статус <code>accepted</code>; бали = зараховано + вчасно (<code>is_on_time</code>) + бонус за оцінку (<code>score</code>); міні-проєкт дає INTIGER. Захист від дублів за <code>submission_id</code>.</li>
+        <li><b>Сховище:</b> localStorage браузера.</li>
+        <li><b>Модель даних:</b> Users, Transactions (earn / spend / unlock / transfer_in / transfer_out), Rewards (правила нарахування), Opportunities (ціна або умови доступу).</li>
+        <li><b>Облік:</b> баланс не зберігається окремо, а рахується як сума транзакцій (журнал, як у бухгалтерії). Усе в INTIT цілими числами, розбивка на INTITA / INTIGER / INTIT лише для показу.</li>
+        <li><b>Переказ:</b> дві пов’язані транзакції (−відправник, +отримувач) з одним transfer-id.</li>
+        <li><b>Можливості INTITA:</b> відкриваються не за гроші, а за повноту внеску (навчання + проєкт + допомога + накопичення).</li>
+      </ul></div>
+    <div class="card"><h3>План наступної версії</h3>
+      <ol>
+        <li>Бекенд (Node.js / Python + PostgreSQL), авторизація через акаунт INTITA.</li>
+        <li>Автоматичне нарахування через вебхуки платформи: здано тест, захищено проєкт.</li>
+        <li>Підтвердження допомоги двома сторонами та захист від накруток (ліміти, модерація).</li>
+        <li>Кабінет ментора й адміністратора: призначення INTIGER/INTITA, звіти.</li>
+        <li>Цілі та рекомендації: «до звільнення від домашки лишилось 230 INTIT».</li>
+        <li>Публічний профіль внеску та бейджі, мобільна версія (PWA), сповіщення.</li>
+      </ol></div>
+  </div>`;
+}
+
+/* ============ ДОМАШКИ З INTITA API ============ */
+const API_URL = 'https://qa.intita.com/api/v1/hackathon/test-homework';
+const TOKEN_KEY = 'intita-api-token';
+const isProject = r => /проєкт|проект|project/i.test(r.task_name || '');
+const hwKey = r => 'intita:' + (r.submission_id ?? `${r.task_id}-${r.student?.id}`);
+const HW_ST = { accepted: ['Зараховано', 'st-open'], revision_requested: ['На доопрацюванні', 'st-wait'], rejected: ['Не зараховано', 'st-bad'] };
+function hwStatusOf(r) {
+  if (HW_ST[r.status]) return HW_ST[r.status];
+  return Date.parse(r.deadline) < Date.now() ? ['Не здано', 'st-bad'] : ['Чекає здачі', 'st-lock'];
+}
+function hwPoints(r) {
+  const H = state.config.hw, parts = [];
+  if (r.status !== 'accepted') return { delta: 0, parts };
+  if (isProject(r)) parts.push(['проєкт', toIntits(H.project, 'INTIGER'), `${H.project} INTIGER`]); else parts.push(['зараховано', H.base]);
+  if (r.is_on_time) parts.push(['вчасно', H.ontime]);
+  if (r.score != null && r.score >= H.highMin) parts.push([`оцінка ${r.score}`, H.high]);
+  else if (r.score != null && r.score >= H.midMin) parts.push([`оцінка ${r.score}`, H.mid]);
+  return { delta: parts.reduce((a, p) => a + p[1], 0), parts };
+}
+const partsText = parts => parts.map(p => `${p[0]} +${p[2] || p[1]}`).join(', ');
+function syncHomework(filter = () => true) {
+  const res = {};
+  for (const r of state.hw.records) {
+    if (r.status !== 'accepted' || !r.student || !filter(r)) continue;
+    const user = 's' + r.student.id, key = hwKey(r);
+    if (!U(user) || state.tx.some(t => t.extKey === key)) continue;
+    const p = hwPoints(r); if (!p.delta) continue;
+    const proj = isProject(r);
+    state.tx.push({ id: uid(), ts: Date.parse(r.reviewed_at || r.submitted_at || r.deadline) || Date.now(), user, kind: 'earn',
+      cat: proj ? 'project' : 'learning', delta: p.delta, extKey: key,
+      title: proj ? `Проєкт: ${r.task_name}` : `ДЗ · ${r.subject?.name ?? 'Без предмета'}: ${r.task_name}`,
+      source: `Журнал INTITA · ${r.teacher?.name ?? 'вчитель'}`, detail: partsText(p.parts) });
+    (res[user] ||= { n: 0, sum: 0 }); res[user].n++; res[user].sum += p.delta;
+  }
+  save(); return res;
+}
+function toastSync(res, user, what) {
+  const m = res[user];
+  toast(m ? `📡 ${what} (${m.n}): <b>+${fmtText(m.sum)}</b>` : `📡 ${what}: нових зарахувань немає`); flashBalance();
+}
+function creditNow() { toastSync(syncHomework(), state.current, 'Нараховано з INTITA'); render(); }
+function recalcHomework() {
+  state.tx = state.tx.filter(t => !(t.extKey || '').startsWith('intita:'));
+  toastSync(syncHomework(), state.current, 'Бали перераховано за новими правилами'); render();
+}
+const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return window._tok || ''; } };
+const setToken = v => { try { localStorage.setItem(TOKEN_KEY, v); } catch (e) { window._tok = v; } };
+let syncMsg = '', syncBusy = false;
+async function refreshFromApi() {
+  const token = getToken().trim();
+  if (!token) { tokenDialog(); return; }
+  syncBusy = true; syncMsg = ''; render();
+  try {
+    const res = await fetch(API_URL, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
+    if (res.status === 401 || res.status === 403) throw new Error(`Токен не підійшов (код ${res.status}). Перевір його через «⚙️ Токен».`);
+    if (!res.ok) throw new Error(`Сервер INTITA відповів кодом ${res.status}. Програма працює зі збереженою копією даних.`);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.records)) throw new Error('Сервер повернув дані в несподіваному форматі.');
+    state.hw = { period: data.period, records: data.records, fetchedAt: new Date().toISOString(), live: true };
+    for (const u of usersFrom(data.records)) if (!U(u.id)) state.users.push(u);
+    toastSync(syncHomework(), state.current, `Оновлено з INTITA, ${data.records.length} записів. Тобі нараховано`);
+  } catch (e) {
+    syncMsg = e instanceof TypeError ? 'Немає зв’язку з сервером INTITA. Перевір інтернет. Програма працює зі збереженою копією даних.' : e.message;
+  }
+  syncBusy = false; save(); render();
+}
+function tokenDialog() {
+  modal(`<h3>⚙️ Токен INTITA API</h3>
+    <p class="muted" style="font-size:13.5px">Встав лише сам токен, без слова Bearer і без лапок. Він зберігається тільки в цьому браузері й не потрапляє в код програми.</p>
+    <div class="form" style="max-width:none"><input type="password" id="tokIn" placeholder="Токен від INTITA" value="${esc(getToken())}" autocomplete="off">
+    <div class="row"><button class="btn ghost" onclick="closeModal()">Скасувати</button>
+    <button class="btn" onclick="setToken(document.getElementById('tokIn').value.trim().replace(/^Bearer\\s+/i, '').replace(/^[&quot;']|[&quot;']$/g, ''));closeModal();refreshFromApi()">Зберегти й оновити</button></div></div>`);
+}
+function schoolView() {
+  const me = U(state.current), H = state.config.hw;
+  const recs = state.hw.records.filter(r => r.student && 's' + r.student.id === me.id).sort((a, b) => Date.parse(b.deadline) - Date.parse(a.deadline));
+  const credited = new Set(state.tx.filter(t => t.user === me.id && t.extKey).map(t => t.extKey));
+  const waiting = recs.filter(r => r.status === 'accepted' && !credited.has(hwKey(r))).length;
+  const earned = state.tx.filter(t => t.user === me.id && (t.extKey || '').startsWith('intita:')).reduce((a, t) => a + t.delta, 0);
+  const cnt = k => recs.filter(r => hwStatusOf(r)[0] === k).length;
+  const dt = s => s ? new Date(s).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' }) : '—';
+  const fetched = state.hw.fetchedAt ? new Date(state.hw.fetchedAt).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+  const num = (k, label) => `<label>${label}<input type="number" min="0" step="1" value="${H[k]}" onchange="setHw('${k}',this.value)"></label>`;
+  return `<h2>Домашки з INTITA</h2><p class="sub">Зараховані домашки автоматично стають балами в гаманці ${esc(me.name)}.</p>
+  <div class="card" style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px"><b>📡 INTITA API</b> · період ${esc(state.hw.period?.from ?? '?')} — ${esc(state.hw.period?.to ?? '?')}
+      <div class="muted" style="font-size:13px">${state.hw.live ? 'Оновлено наживо' : 'Збережена копія даних'}: ${fetched} · записів: ${state.hw.records.length}</div>
+      ${syncMsg ? `<div class="err" style="margin-top:8px">${esc(syncMsg)}</div>` : ''}</div>
+    ${waiting ? `<button class="btn" onclick="creditNow()">Нарахувати бали (${waiting})</button>` : ''}
+    <button class="btn ${waiting ? 'ghost' : ''}" ${syncBusy ? 'disabled' : ''} onclick="refreshFromApi()">${syncBusy ? '⏳ Оновлюю…' : '🔄 Оновити з INTITA'}</button>
+    <button class="btn ghost sm" onclick="tokenDialog()">⚙️ Токен</button>
+  </div>
+  <div class="grid g5" style="margin-bottom:16px">
+    <div class="tile"><div class="ic">✅</div><b>${cnt('Зараховано')}</b><small>Зараховано</small></div>
+    <div class="tile"><div class="ic">✏️</div><b>${cnt('На доопрацюванні')}</b><small>На доопрацюванні</small></div>
+    <div class="tile"><div class="ic">❌</div><b>${cnt('Не зараховано')}</b><small>Не зараховано</small></div>
+    <div class="tile"><div class="ic">⌛</div><b>${cnt('Не здано') + cnt('Чекає здачі')}</b><small>Не здано</small></div>
+    <div class="tile"><div class="ic">💰</div><small>Отримано балів</small><div style="margin-top:6px">${fmt(earned)}</div></div>
+  </div>
+  <div class="card"><div style="overflow-x:auto"><table>
+    <tr><th>Предмет</th><th>Завдання</th><th>Вчитель</th><th>Дедлайн</th><th>Здано</th><th>Оцінка</th><th>Статус</th><th>Бали</th></tr>
+    ${recs.map(r => { const [st, cls] = hwStatusOf(r), p = hwPoints(r), got = credited.has(hwKey(r));
+      return `<tr><td>${esc(r.subject?.name ?? (isProject(r) ? 'Проєкт' : '—'))}</td><td>${isProject(r) ? '🛠️ ' : ''}${esc(r.task_name)}</td><td>${esc(r.teacher?.name ?? '—')}</td>
+      <td>${dt(r.deadline)}</td><td>${r.submitted_at ? dt(r.submitted_at) + (r.is_on_time === true ? ' <span class="ok">✓ вчасно</span>' : r.is_on_time === false ? ' <span class="no">запізно</span>' : '') : '—'}</td>
+      <td>${r.score ?? '—'}</td><td><span class="status ${cls}">${st}</span></td>
+      <td>${p.delta ? `<b class="${got ? 'plus' : 'muted'}">+${fmtText(p.delta)}</b><div class="muted" style="font-size:12px">${partsText(p.parts)}${got ? '' : ' · ще не нараховано'}</div>` : '—'}</td></tr>`; }).join('')}
+  </table></div></div>
+  <div class="card" style="margin-top:16px"><h3>Правила балів</h3>
+    <div class="form" style="max-width:none;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+      ${num('base', 'Домашку зараховано, INTIT')}${num('ontime', 'Бонус за вчасно, INTIT')}
+      ${num('highMin', 'Висока оцінка: від')}${num('high', 'Бонус за високу, INTIT')}
+      ${num('midMin', 'Середня оцінка: від')}${num('mid', 'Бонус за середню, INTIT')}
+      ${num('project', 'Міні-проєкт, INTIGER')}
+    </div>
+    <p class="muted" style="font-size:13px;margin:10px 0">Бали дає лише статус «зараховано». «На доопрацюванні» стане балами, щойно вчитель зарахує роботу. Та сама робота двічі не нараховується.</p>
+    <div class="row" style="max-width:520px"><button class="btn ghost sm" onclick="recalcHomework()">↻ Перерахувати за новими правилами</button>
+    <button class="btn ghost sm" onclick="state.config.hw=structuredClone(DEFAULT_HW);save();render()">↺ Стандартні правила</button></div>
+  </div>`;
+}
+
+/* ============ УЧНІ: ПОШУК, ПРОФІЛІ, НАГОРОДИ ============ */
+let peopleQ = '', viewUser = null, transferTo = null;
+const nickOf = id => '@' + (U(id)?.nick || id);
+function hwStats(id) {
+  const recs = state.hw.records.filter(r => r.student && 's' + r.student.id === id);
+  const acc = recs.filter(r => r.status === 'accepted'), sc = acc.filter(r => r.score != null).map(r => r.score);
+  const sub = recs.filter(r => r.submitted_at), ontime = sub.filter(r => r.is_on_time).length;
+  return { total: recs.length, acc: acc.length, avg: sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null,
+           ontimePct: sub.length ? Math.round(ontime / sub.length * 100) : null };
+}
+const earnedTotal = id => state.tx.filter(t => t.user === id && t.kind === 'earn').reduce((a, t) => a + t.delta, 0);
+const ranking = () => [...state.users].sort((a, b) => earnedTotal(b.id) - earnedTotal(a.id)).map(u => u.id);
+const placeOf = id => ranking().indexOf(id) + 1;
+function badges(id) {
+  const h = hwStats(id), c = contrib(id), L = look(id), list = [];
+  if (h.avg != null && h.avg >= 10) list.push(['🏅', 'Відмінник', 'Середня оцінка від 10']);
+  if (h.ontimePct != null && h.ontimePct >= 90 && h.acc >= 5) list.push(['⏱️', 'Завжди вчасно', '90% робіт і більше здано до дедлайну']);
+  if (h.total && h.acc === h.total) list.push(['💯', 'Жодного боргу', 'Усі домашки зараховано']);
+  if (c.project.count) list.push(['🛠️', 'Проєктант', 'Зараховано проєкт']);
+  if (c.help.count) list.push(['🤝', 'Помічник', 'Допоміг однокласнику']);
+  if (c.challenge.count) list.push(['🏁', 'Челенджер', 'Брав участь у челенджі']);
+  if (L.frame === 'legend') list.push(['👑', 'Легенда', 'Заслужив легендарний профіль']);
+  if (placeOf(id) === 1) list.push(['🥇', 'Лідер класу', 'Найбільше зароблених балів']);
+  return list;
+}
+function profileItems(id) {
+  const L = look(id), items = [];
+  if (owns(id, 'color')) items.push(['🎨', 'Свій колір', `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${L.color};vertical-align:middle"></span>`]);
+  if (L.title) items.push(['🏷️', 'Титул', esc(L.title)]);
+  if (owns(id, 'frame')) items.push(['🖼️', 'Золота рамка', '']);
+  if (L.frame === 'legend') items.push(['👑', 'Легендарний профіль', 'сяюча рамка й корона']);
+  return items;
+}
+function personCard(id, i) {
+  const u = U(id), L = look(id), h = hwStats(id), b = badges(id);
+  return `<div class="card person" onclick="openProfile('${id}')">
+    <div class="place">#${i}</div>${avatar(id, 'big')}
+    <div style="flex:1;min-width:0"><b>${esc(u.name)}</b> <span class="muted">${esc(nickOf(id))}</span>
+      ${L.title ? `<div><span class="ttl dark">🏷️ ${esc(L.title)}</span></div>` : ''}
+      <div class="muted" style="font-size:13px;margin-top:3px">Зараховано ДЗ: ${h.acc}/${h.total}${h.avg != null ? ` · середня ${h.avg.toFixed(1)}` : ''}</div>
+      <div style="margin-top:4px;font-size:17px" title="${b.map(x => x[1]).join(', ')}">${b.map(x => x[0]).join(' ')}</div></div>
+    <div style="text-align:right"><div class="muted" style="font-size:12px">Зароблено</div>${fmt(earnedTotal(id))}</div></div>`;
+}
+function peopleList() {
+  const q = peopleQ.trim().toLowerCase().replace(/^@/, ''), rank = ranking();
+  const hits = rank.filter(id => { const u = U(id); return !q || [u.nick, u.name, look(id).title].some(v => String(v || '').toLowerCase().includes(q)); });
+  return hits.map(id => personCard(id, rank.indexOf(id) + 1)).join('') || `<p class="muted">Нікого не знайдено за «${esc(peopleQ)}».</p>`;
+}
+function openProfile(id) { viewUser = id; tab = 'people'; render(); window.scrollTo({ top: 0 }); }
+function peopleView() {
+  if (viewUser && U(viewUser)) return profileView(viewUser);
+  return `<h2>Учні</h2><p class="sub">Знайди однокласника за ніком чи іменем і подивись його профіль, статистику та нагороди. Список відсортовано за заробленими балами.</p>
+  <div class="row" style="max-width:640px;margin-bottom:16px">
+    <input type="text" placeholder="🔍 Пошук: @нік, ім’я або титул" value="${esc(peopleQ)}" oninput="peopleQ=this.value;document.getElementById('peopleList').innerHTML=peopleList()" style="flex:3">
+    <button class="btn ghost" style="flex:1" onclick="openProfile(state.current)">Мій профіль</button></div>
+  <div id="peopleList" class="grid" style="gap:10px">${peopleList()}</div>`;
+}
+function profileView(id) {
+  const u = U(id), L = look(id), h = hwStats(id), c = contrib(id), b = badges(id), items = profileItems(id), me = id === state.current;
+  const recent = userTx(id).filter(t => t.kind === 'earn').slice(0, 5);
+  const stat = (ic, v, l) => `<div class="tile"><div class="ic">${ic}</div><b>${v}</b><small>${l}</small></div>`;
+  return `<button class="btn ghost sm" style="margin-bottom:14px" onclick="viewUser=null;render()">← Усі учні</button>
+  <div class="card hero" style="background:linear-gradient(135deg,#1e1b4b,${L.color})">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${avatar(id, 'huge')}
+      <div style="flex:1;min-width:200px"><div style="font-size:24px;font-weight:800">${esc(u.name)}</div>
+        <div style="opacity:.85">${esc(nickOf(id))} · #${placeOf(id)} у рейтингу класу</div>
+        ${L.title ? `<div><span class="ttl">🏷️ ${esc(L.title)}</span></div>` : ''}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${me
+        ? `<button class="btn ghost sm" onclick="nickDialog()">✏️ Змінити нік</button><button class="btn ghost sm" onclick="go('opps')">🎨 Оформлення</button>`
+        : `<button class="btn ghost sm" onclick="transferTo='${id}';go('transfer')">💸 Подякувати переказом</button>`}</div>
+    </div></div>
+  <div class="sec-title"><h3 style="margin:0">📊 Статистика</h3></div>
+  <div class="grid g5">
+    ${stat('📚', `${h.acc}/${h.total}`, 'Зараховано домашок')}
+    ${stat('⭐', h.avg != null ? h.avg.toFixed(1) : '—', 'Середня оцінка')}
+    ${stat('⏱️', h.ontimePct != null ? h.ontimePct + '%' : '—', 'Здано вчасно')}
+    ${stat('🤝', c.help.count, 'Допоміг іншим')}
+    <div class="tile"><div class="ic">💰</div><small>Зароблено всього</small><div style="margin-top:6px">${fmt(earnedTotal(id))}</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>🏆 Нагороди</h3>
+      ${b.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${b.map(x => `<div class="badge"><div style="font-size:28px">${x[0]}</div><b>${x[1]}</b><small class="muted">${x[2]}</small></div>`).join('')}</div>` : '<p class="muted">Поки немає. Нагороди даються за оцінки, здачу вчасно, проєкти й допомогу.</p>'}
+      <h3 style="margin-top:18px">🎨 Оформлення профілю</h3>
+      ${items.length ? items.map(x => `<div class="tx"><div class="ic">${x[0]}</div><div class="main"><div class="t">${x[1]}</div></div><div>${x[2]}</div></div>`).join('') : `<p class="muted">Ще нічого не куплено${me ? ' — загляньте в «Можливості»' : ''}.</p>`}
+    </div>
+    <div class="card"><h3>📘 Останні досягнення</h3>${recent.map(txRow).join('') || '<p class="muted">Поки немає</p>'}
+      <h3 style="margin-top:18px">Внесок</h3>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px">${Object.entries(CATS).map(([k, v]) => `<div class="tile" style="padding:10px"><div>${v.icon} <b style="display:inline;font-size:18px">${c[k].count}</b></div><small>${v.name}</small></div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+function nickDialog(err = '') {
+  modal(`<h3>✏️ Твій нік</h3><p class="muted" style="font-size:13.5px">3–20 символів: латинські літери, цифри, «_» або «.». Нік має бути унікальним.</p>
+    <div class="form" style="max-width:none"><input type="text" id="nickIn" value="${esc(U(state.current).nick || '')}" maxlength="20" autocomplete="off">
+    ${err ? `<div class="err">${err}</div>` : ''}
+    <div class="row"><button class="btn ghost" onclick="closeModal()">Скасувати</button><button class="btn" onclick="setNick(document.getElementById('nickIn').value)">Зберегти</button></div></div>`);
+}
+function setNick(v) {
+  v = String(v).trim().replace(/^@/, '').toLowerCase();
+  if (!/^[a-z0-9_.]{3,20}$/.test(v)) return nickDialog('Лише латинські літери, цифри, «_» і «.», від 3 до 20 символів.');
+  if (state.users.some(u => u.id !== state.current && (u.nick || '').toLowerCase() === v)) return nickDialog(`Нік @${esc(v)} уже зайнятий.`);
+  U(state.current).nick = v; save(); closeModal(); toast(`Тепер ти <b>@${esc(v)}</b>`); render();
+}
+
+/* ============ ДЕМО-СЦЕНАРІЙ ============ */
+let tourStep = -1;
+const HERO = 's9003', PEER = 's9005';
+const TOUR = [
+  { t: '1/6 · Знайомтесь: Учень 3', d: 'Тестовий учень з INTITA. Гаманець поки порожній: бали за домашки ще не нараховані.',
+    run() { state.current = HERO; go('overview'); } },
+  { t: '2/6 · Домашки з INTITA → INTIT', d: 'Програма бере зараховані домашки з INTITA API і нараховує INTIT: за здачу, за вчасно і за оцінку.',
+    run() { toastSync(syncHomework(r => !isProject(r)), HERO, 'Домашки з INTITA'); go('school'); } },
+  { t: '3/6 · Проєкт → INTIGER', d: 'Зарахований міні-проєкт «Калькулятор» дає INTIGER, валюту складніших завдань.',
+    run() { toastSync(syncHomework(isProject), HERO, 'Проєкт з INTITA'); go('overview'); } },
+  { t: '4/6 · Допомога іншому → винагорода', d: 'Учень 3 пояснює Учню 5 тему. Платформа нараховує винагороду, а Учень 5 дякує переказом.',
+    run() { earn(HERO, 'review', PEER); transfer(PEER, HERO, 200, 'Подяка за допомогу', 'Дякую, що пояснив рівняння!'); go('history'); } },
+  { t: '5/6 · Витрата: звільнення від домашки', d: 'Учень 3 купує купон «Звільнення від домашки» за 800 INTIT і показує його код вчителю.',
+    run() { takeOpp(HERO, 'skiphw'); highlight = 'opp-skiphw'; go('opps'); } },
+  { t: '6/6 · Доступ до можливості INTITA', d: 'Є внесок у навчання, проєкт і допомогу, тож Учень 3 отримує «Легендарний профіль»: сяючу рамку й корону. Його не купиш, тільки заслужиш.',
+    run() { takeOpp(HERO, 'legend'); highlight = 'opp-legend'; go('opps'); } },
+];
+function renderTour() {
+  const el = document.getElementById('tour');
+  if (tourStep < 0) { el.classList.remove('on'); return; }
+  el.classList.add('on');
+  const done = tourStep >= TOUR.length, s = TOUR[Math.min(tourStep, TOUR.length - 1)];
+  el.innerHTML = `<div class="dots">${TOUR.map((_, i) => `<i class="${i < tourStep ? 'on' : ''}"></i>`).join('')}</div>
+    <h4>${done ? '✅ Шлях пройдено!' : s.t}</h4><p>${done ? 'Навчання → INTIT → проєкт → INTIGER → допомога → винагорода → доступ до можливості INTITA.' : s.d}</p>
+    <div class="act"><button class="btn ghost sm" onclick="tourStep=-1;render()">Закрити</button>
+    ${done ? '' : `<button class="btn sm" onclick="nextTour()">${tourStep === 0 ? 'Почати' : 'Виконати крок'} →</button>`}</div>`;
+}
+function nextTour() { TOUR[tourStep].run(); tourStep++; render(); }
+
+document.getElementById('userSel').onchange = e => { state.current = e.target.value; save(); transferErr = ''; render(); };
+function ask(text, okLabel, onOk) {
+  window._askOk = () => { closeModal(); onOk(); };
+  modal(`<h3>${text}</h3><div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Скасувати</button><button class="btn" onclick="_askOk()">${okLabel}</button></div>`);
+}
+function startDemo() { state = seed(); state.synced = true; save(); tab = 'overview'; tourStep = 0; render(); }
+document.getElementById('demoBtn').onclick = () => ask('Почати демо-сценарій? Дані повернуться до тестових.', '▶ Почати', startDemo);
+document.getElementById('resetBtn').onclick = () => ask('Скинути всі дані до тестових?', '↺ Скинути', () => { state = seed(); syncHomework(); state.synced = true; save(); tourStep = -1; tab = 'overview'; render(); });
+if (!state.synced) { syncHomework(); state.synced = true; save(); } // перше відкриття: бали за домашки з INTITA
+render();
+
+/* ============ ВСТАНОВЛЕННЯ НА ТЕЛЕФОН (PWA) ============ */
+let installEvt = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function showInstall() { if (!isStandalone() && (installEvt || isIOS())) document.getElementById('installBtn').classList.add('on'); }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; document.getElementById('installBtn').classList.remove('on'); toast('📲 Гаманець INTITA встановлено!'); });
+function installApp() {
+  if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; }); return; }
+  modal(`<h3>📲 Встановити на iPhone</h3><ol style="margin:0 0 14px;padding-left:20px;line-height:1.8">
+    <li>Відкрий цю сторінку в <b>Safari</b></li><li>Натисни <b>«Поділитися»</b> ⬆️ внизу екрана</li>
+    <li>Обери <b>«На початковий екран»</b></li><li>Натисни <b>«Додати»</b> — іконка з’явиться на екрані</li></ol>
+    <button class="btn" style="width:100%" onclick="closeModal()">Зрозуміло</button>`);
+}
+showInstall();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
